@@ -1,6 +1,4 @@
 (() => {
-    console.log("--------------SCRIPT RELOADED--------------");
-
     /* -------------------------- Settings section -------------------------- */
     var settings = {
         hideThumbnails: true,
@@ -72,9 +70,9 @@
     function setDisplayOfElements(elementSelectors, displayValue) {
         elementSelectors.forEach((selector) => {
             const elements = document.querySelectorAll(selector);
-            console.log(
-                `Found ${elements.length} elements w selector: ${selector}`
-            );
+            // console.log(
+            //     `Found ${elements.length} elements w selector: ${selector}`
+            // );
             elements.forEach((element) => {
                 element.style.display = displayValue;
             });
@@ -93,7 +91,6 @@
      * Show all elements
      */
     function showAllHidden() {
-        console.log("Show All");
         allSelectors = buildSelectors(true);
         setDisplayOfElements(selectorsToHide, "block");
     }
@@ -116,7 +113,6 @@
     /* -------------------------- Run section -------------------------- */
     // Listen for messages from popup
     browser.runtime.onMessage.addListener((message) => {
-        console.log(`Message received: ${message.command}`);
         if (message.command === "updateSettings") {
             settings = message.settings;
             useSettings();

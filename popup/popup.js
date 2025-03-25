@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-    console.log("PopUp Loaded");
     // Get toggles
     const hideThumbnailsToggle = document.getElementById("hideThumbnails");
     const hideNonVidShelfsToggle = document.getElementById("hideNonVidShelfs");
