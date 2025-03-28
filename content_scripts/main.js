@@ -1,13 +1,5 @@
 (() => {
-    console.log("YouTube Focus Extension - Content Script Loaded");
     /* -------------------------- Settings section -------------------------- */
-    // Create settings variable (with defaults)
-    var settings = {
-        hideThumbnails: true,
-        hideNonVidShelfs: true,
-        hideRecommendations: true,
-    };
-
     /**
      * Load settings from browser storage
      */
@@ -28,32 +20,17 @@
                 hideElementsUsingSettings();
             })
             .catch((error) => {
-                console.error("FocusTube error: ", error);
+                console.error(`${extensionName} error: `, error);
             });
     }
 
     /* -------------------------- Selector and Styling section -------------------------- */
-    // Initialize thumbnail selectors for each element
-    const thumbnailSelectors = [
-        "ytd-thumbnail",
-        ".yt-lockup-view-model-wiz__content-image",
-    ];
-    const nonVidShelfSelectors = [
-        "ytd-rich-shelf-renderer",
-        "ytd-reel-shelf-renderer",
-    ];
-    const recommendSelectors = ['ytd-browse[page-subtype="home"]', "#related"]; //"ytd-watch-next-secondary-results-renderer"\
-
-    // Initialize stylesheet
-    const stylesheetID = "youtube-focus-extension-styles";
-    const stylesheet = getOrCreateStylesheet();
-
     /**
      * Get the stylesheet to be used or create it if it does not exist
      * @returns {Element} The stylesheet element used by the extension
      */
     function getOrCreateStylesheet() {
-        var stylesheetElement;
+        let stylesheetElement;
         if (!document.getElementById(stylesheetID)) {
             // If stylesheet does not exist create one and append it
             stylesheetElement = document.createElement("style");
@@ -71,14 +48,13 @@
      * @returns {string[]} A string of selectors
      */
     function buildListOfSelectors() {
-        var listOfSelectors = [];
+        let listOfSelectors = [];
         if (settings.hideThumbnails)
             listOfSelectors.push.apply(listOfSelectors, thumbnailSelectors);
         if (settings.hideNonVidShelfs)
             listOfSelectors.push.apply(listOfSelectors, nonVidShelfSelectors);
         if (settings.hideRecommendations)
             listOfSelectors.push.apply(listOfSelectors, recommendSelectors);
-        console.log(listOfSelectors);
         return listOfSelectors;
     }
 
@@ -88,11 +64,10 @@
      * @param {String[]} displayValue CSS display value to set matching elements to
      */
     function setDisplayOfElements(listOfSelectors, displayValue) {
-        var stylesheetContent = "";
+        let stylesheetContent = "";
         stylesheetContent += listOfSelectors.join(", ");
         stylesheetContent += ` { display: ${displayValue} !important }`;
         stylesheet.textContent = stylesheetContent;
-        console.log(stylesheet.textContent);
     }
 
     /**
@@ -104,8 +79,20 @@
     }
 
     /* -------------------------- Run section -------------------------- */
-    hideElementsUsingSettings();
+    // Create settings variable (with defaults)
+    let settings = {
+        hideThumbnails: true,
+        hideNonVidShelfs: true,
+        hideRecommendations: true,
+    };
+
+    // Create stylesheet
+    const stylesheet = getOrCreateStylesheet();
+
+    // Load and use settings
     loadSettings();
+    hideElementsUsingSettings();
+
     // Listen for messages from popup
     browser.runtime.onMessage.addListener((message) => {
         if (message.command === "updateSettings") {
