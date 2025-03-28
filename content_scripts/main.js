@@ -26,6 +26,9 @@
 
                 // Apply settings
                 hideElementsUsingSettings();
+            })
+            .catch((error) => {
+                console.error("FocusTube error: ", error);
             });
     }
 
