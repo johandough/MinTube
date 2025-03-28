@@ -27,7 +27,7 @@
     "content_scripts": [
         {
             "matches": ["*://*.youtube.com/*"],
-            "js": ["content_scripts/main.js"]
+            "js": ["content_scripts/constants.js", "content_scripts/main.js"]
         }
     ]
 }
