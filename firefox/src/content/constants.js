@@ -14,6 +14,7 @@ const extensionName = "MinTube";
 const thumbnailSelectors = [
     "ytd-thumbnail",
     ".yt-lockup-view-model-wiz__content-image",
+    "#thumbnail",
 ];
 const nonVidShelfSelectors = [
     "ytd-rich-shelf-renderer",
