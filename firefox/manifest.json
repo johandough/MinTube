@@ -12,14 +12,14 @@
     },
 
     "icons": {
-        "32": "icons/icon.png",
-        "64": "icons/icon@2x.png"
+        "32": "assets/icons/icon.png",
+        "64": "assets/icons/icon@2x.png"
     },
 
     "action": {
-        "default_icon": "icons/icon.png",
+        "default_icon": "assets/icons/icon.png",
         "default_title": "FocusTube",
-        "default_popup": "popup/popup.html"
+        "default_popup": "src/popup/popup.html"
     },
 
     "permissions": ["activeTab", "storage"],
@@ -27,7 +27,7 @@
     "content_scripts": [
         {
             "matches": ["*://*.youtube.com/*"],
-            "js": ["content_scripts/constants.js", "content_scripts/main.js"]
+            "js": ["src/content/constants.js", "src/content/main.js"]
         }
     ]
 }
