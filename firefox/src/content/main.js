@@ -7,14 +7,16 @@
         browser.storage.sync
             .get({
                 hideThumbnails: true,
-                hideNonVidShelfs: true,
-                hideRecommendations: true,
+                hideNonVidShelves: true,
+                hideRelatedVids: true,
+                hideHomePage: false,
             })
             .then((items) => {
                 // Update displayed toggles to reflect loaded settings
                 settings.hideThumbnails = items.hideThumbnails;
-                settings.hideNonVidShelfs = items.hideNonVidShelfs;
-                settings.hideRecommendations = items.hideRecommendations;
+                settings.hideNonVidShelves = items.hideNonVidShelves;
+                settings.hideRelatedVids = items.hideRelatedVids;
+                settings.hideHomePage = items.hideHomePage;
 
                 // Apply settings
                 hideElementsUsingSettings();
@@ -51,10 +53,12 @@
         let listOfSelectors = [];
         if (settings.hideThumbnails)
             listOfSelectors.push.apply(listOfSelectors, thumbnailSelectors);
-        if (settings.hideNonVidShelfs)
+        if (settings.hideNonVidShelves)
             listOfSelectors.push.apply(listOfSelectors, nonVidShelfSelectors);
-        if (settings.hideRecommendations)
-            listOfSelectors.push.apply(listOfSelectors, recommendSelectors);
+        if (settings.hideRelatedVids)
+            listOfSelectors.push.apply(listOfSelectors, relatedVidsSelectors);
+        if (settings.hideHomePage)
+            listOfSelectors.push.apply(listOfSelectors, homePageSelectors);
         return listOfSelectors;
     }
 
@@ -82,8 +86,9 @@
     // Create settings variable (with defaults)
     let settings = {
         hideThumbnails: true,
-        hideNonVidShelfs: true,
-        hideRecommendations: true,
+        hideNonVidShelves: true,
+        hideRelatedVids: true,
+        hideHomePage: false,
     };
 
     // Create stylesheet

@@ -10,7 +10,8 @@ const nonVidShelfSelectors = [
     "ytd-rich-shelf-renderer",
     "ytd-reel-shelf-renderer",
 ];
-const recommendSelectors = ['ytd-browse[page-subtype="home"]', "#related"]; //"ytd-watch-next-secondary-results-renderer"\
+const relatedVidsSelectors = ["#related", ".ytp-ce-element"];
+const homePageSelectors = ['ytd-browse[page-subtype="home"]'];
 
 // Stylesheet element constants
 const stylesheetID = "mintube-extension-styles";

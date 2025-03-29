@@ -1,23 +1,25 @@
 document.addEventListener("DOMContentLoaded", function () {
     // Get toggles
     const hideThumbnailsToggle = document.getElementById("hideThumbnails");
-    const hideNonVidShelfsToggle = document.getElementById("hideNonVidShelfs");
-    const hideRecommendationsToggle = document.getElementById(
-        "hideRecommendations"
-    );
+    const hideNonVidShelvesToggle =
+        document.getElementById("hideNonVidShelves");
+    const hideRelatedVidsToggle = document.getElementById("hideRelatedVids");
+    const hideHomePageToggle = document.getElementById("hideHomePage");
 
     // Load settings from browser storage
     browser.storage.sync
         .get({
             hideThumbnails: true,
-            hideNonVidShelfs: true,
-            hideRecommendations: true,
+            hideNonVidShelves: true,
+            hideRelatedVids: true,
+            hideHomePage: false,
         })
         .then((items) => {
             // Update displayed toggles to reflect loaded settings
             hideThumbnailsToggle.checked = items.hideThumbnails;
-            hideNonVidShelfsToggle.checked = items.hideNonVidShelfs;
-            hideRecommendationsToggle.checked = items.hideRecommendations;
+            hideNonVidShelvesToggle.checked = items.hideNonVidShelves;
+            hideRelatedVidsToggle.checked = items.hideRelatedVids;
+            hideHomePageToggle.checked = items.hideHomePage;
         });
 
     // Save/sync settings and send message to content script if on youtube.com
@@ -25,8 +27,9 @@ document.addEventListener("DOMContentLoaded", function () {
         browser.storage.sync
             .set({
                 hideThumbnails: hideThumbnailsToggle.checked,
-                hideNonVidShelfs: hideNonVidShelfsToggle.checked,
-                hideRecommendations: hideRecommendationsToggle.checked,
+                hideNonVidShelves: hideNonVidShelvesToggle.checked,
+                hideRelatedVids: hideRelatedVidsToggle.checked,
+                hideHomePage: hideHomePageToggle.checked,
             })
             .then(() => {
                 // Message content script
@@ -39,10 +42,11 @@ document.addEventListener("DOMContentLoaded", function () {
                                 settings: {
                                     hideThumbnails:
                                         hideThumbnailsToggle.checked,
-                                    hideNonVidShelfs:
-                                        hideNonVidShelfsToggle.checked,
-                                    hideRecommendations:
-                                        hideRecommendationsToggle.checked,
+                                    hideNonVidShelves:
+                                        hideNonVidShelvesToggle.checked,
+                                    hideRelatedVids:
+                                        hideRelatedVidsToggle.checked,
+                                    hideHomePage: hideHomePageToggle.checked,
                                 },
                             });
                         }
@@ -52,6 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Add le event listeners to le toggles
     hideThumbnailsToggle.addEventListener("change", saveSettings);
-    hideNonVidShelfsToggle.addEventListener("change", saveSettings);
-    hideRecommendationsToggle.addEventListener("change", saveSettings);
+    hideNonVidShelvesToggle.addEventListener("change", saveSettings);
+    hideRelatedVidsToggle.addEventListener("change", saveSettings);
+    hideHomePageToggle.addEventListener("change", saveSettings);
 });
