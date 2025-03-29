@@ -1,3 +1,12 @@
+// Define default settings once
+const defaultSettings = {
+    enableExtension: true,
+    hideThumbnails: true,
+    hideNonVidShelves: true,
+    hideRelatedVids: true,
+    hideHomePage: false,
+};
+
 // General constants
 const extensionName = "MinTube";
 

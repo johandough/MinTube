@@ -5,14 +5,11 @@
      */
     function loadSettings() {
         browser.storage.sync
-            .get({
-                hideThumbnails: true,
-                hideNonVidShelves: true,
-                hideRelatedVids: true,
-                hideHomePage: false,
-            })
+            .get(defaultSettings)
             .then((items) => {
                 // Update displayed toggles to reflect loaded settings
+                settings.enableExtension = items.enableExtension;
+
                 settings.hideThumbnails = items.hideThumbnails;
                 settings.hideNonVidShelves = items.hideNonVidShelves;
                 settings.hideRelatedVids = items.hideRelatedVids;
@@ -69,8 +66,10 @@
      */
     function setDisplayOfElements(listOfSelectors, displayValue) {
         let stylesheetContent = "";
-        stylesheetContent += listOfSelectors.join(", ");
-        stylesheetContent += ` { display: ${displayValue} !important }`;
+        if (settings.enableExtension) {
+            stylesheetContent += listOfSelectors.join(", ");
+            stylesheetContent += ` { display: ${displayValue} !important }`;
+        }
         stylesheet.textContent = stylesheetContent;
     }
 
@@ -84,12 +83,7 @@
 
     /* -------------------------- Run section -------------------------- */
     // Create settings variable (with defaults)
-    let settings = {
-        hideThumbnails: true,
-        hideNonVidShelves: true,
-        hideRelatedVids: true,
-        hideHomePage: false,
-    };
+    let settings = { ...defaultSettings };
 
     // Create stylesheet
     const stylesheet = getOrCreateStylesheet();

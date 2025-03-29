@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
     // Get toggles
+    const powerToggle = document.getElementById("powerToggle");
     const hideThumbnailsToggle = document.getElementById("hideThumbnails");
     const hideNonVidShelvesToggle =
         document.getElementById("hideNonVidShelves");
@@ -9,6 +10,8 @@ document.addEventListener("DOMContentLoaded", function () {
     // Load settings from browser storage
     browser.storage.sync
         .get({
+            enableExtension: true,
+
             hideThumbnails: true,
             hideNonVidShelves: true,
             hideRelatedVids: true,
@@ -16,6 +19,8 @@ document.addEventListener("DOMContentLoaded", function () {
         })
         .then((items) => {
             // Update displayed toggles to reflect loaded settings
+            powerToggle.checked = items.enableExtension;
+
             hideThumbnailsToggle.checked = items.hideThumbnails;
             hideNonVidShelvesToggle.checked = items.hideNonVidShelves;
             hideRelatedVidsToggle.checked = items.hideRelatedVids;
@@ -26,6 +31,8 @@ document.addEventListener("DOMContentLoaded", function () {
     function saveSettings() {
         browser.storage.sync
             .set({
+                enableExtension: powerToggle.checked,
+
                 hideThumbnails: hideThumbnailsToggle.checked,
                 hideNonVidShelves: hideNonVidShelvesToggle.checked,
                 hideRelatedVids: hideRelatedVidsToggle.checked,
@@ -40,6 +47,8 @@ document.addEventListener("DOMContentLoaded", function () {
                             browser.tabs.sendMessage(tabs[0].id, {
                                 command: "updateSettings",
                                 settings: {
+                                    enableExtension: powerToggle.checked,
+
                                     hideThumbnails:
                                         hideThumbnailsToggle.checked,
                                     hideNonVidShelves:
@@ -55,6 +64,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Add le event listeners to le toggles
+    powerToggle.addEventListener("change", saveSettings);
+
     hideThumbnailsToggle.addEventListener("change", saveSettings);
     hideNonVidShelvesToggle.addEventListener("change", saveSettings);
     hideRelatedVidsToggle.addEventListener("change", saveSettings);
