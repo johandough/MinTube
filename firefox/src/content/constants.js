@@ -1,5 +1,5 @@
 // General constants
-const extensionName = "FocusTube";
+const extensionName = "MinTube";
 
 // Selector constants
 const thumbnailSelectors = [
@@ -13,4 +13,4 @@ const nonVidShelfSelectors = [
 const recommendSelectors = ['ytd-browse[page-subtype="home"]', "#related"]; //"ytd-watch-next-secondary-results-renderer"\
 
 // Stylesheet element constants
-const stylesheetID = "youtube-focus-extension-styles";
+const stylesheetID = "mintube-extension-styles";
