@@ -12,12 +12,11 @@ body {
 
 h2 {
     margin-top: 0;
-    color: #cc0000;
+    color: #d00032;
     text-align: center;
 }
 
 .toggle-row {
-    display: flex;
     justify-content: space-between;
     align-items: center;
 }
@@ -26,8 +25,8 @@ h2 {
 .switch {
     position: relative;
     display: inline-block;
-    width: 40px;
-    height: 24px;
+    width: 32px;
+    height: 16px;
 }
 
 .switch input {
@@ -50,8 +49,8 @@ h2 {
 .slider:before {
     position: absolute;
     content: "";
-    height: 16px;
-    width: 16px;
+    height: 8px;
+    width: 8px;
     left: 4px;
     bottom: 4px;
     background-color: white;
@@ -72,4 +71,8 @@ input:checked + .slider:before {
 
 .slider.round:before {
     border-radius: 50%;
+}
+
+label {
+    font-size: small;
 }
