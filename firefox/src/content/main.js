@@ -1,5 +1,8 @@
 (() => {
     /* -------------------------- Settings section -------------------------- */
+    // Create settings variable (with defaults)
+    let settings = { ...defaultSettings };
+
     /**
      * Load settings from browser storage
      */
@@ -11,12 +14,13 @@
                 settings.enableExtension = items.enableExtension;
 
                 settings.hideThumbnails = items.hideThumbnails;
+                settings.grayscaleImages = items.grayscaleImages;
                 settings.hideNonVidShelves = items.hideNonVidShelves;
                 settings.hideRelatedVids = items.hideRelatedVids;
                 settings.hideHomePage = items.hideHomePage;
 
                 // Apply settings
-                hideElementsUsingSettings();
+                updateStyles();
             })
             .catch((error) => {
                 console.error(`${extensionName} error: `, error);
@@ -66,37 +70,43 @@
      */
     function setDisplayOfElements(listOfSelectors, displayValue) {
         let stylesheetContent = "";
-        if (settings.enableExtension) {
-            stylesheetContent += listOfSelectors.join(", ");
-            stylesheetContent += ` { display: ${displayValue} !important }`;
-        }
-        stylesheet.textContent = stylesheetContent;
+        stylesheetContent += listOfSelectors.join(", ");
+        stylesheetContent += ` { display: ${displayValue} !important }`;
+        stylesheet.textContent += stylesheetContent;
     }
 
     /**
      * Hide all elements according to settings
      */
-    function hideElementsUsingSettings() {
-        const listOfSelectorsToHide = buildListOfSelectors();
-        setDisplayOfElements(listOfSelectorsToHide, "none");
+    function updateStyles() {
+        stylesheet.textContent = "";
+        if (settings.enableExtension) {
+            // Grayscale images
+            if (settings.grayscaleImages) {
+                stylesheet.textContent += `
+                img {
+                    filter: grayscale(100%);
+                }`;
+            }
+            // Hide selected elements
+            const listOfSelectorsToHide = buildListOfSelectors();
+            setDisplayOfElements(listOfSelectorsToHide, "none");
+        }
     }
 
     /* -------------------------- Run section -------------------------- */
-    // Create settings variable (with defaults)
-    let settings = { ...defaultSettings };
-
     // Create stylesheet
     const stylesheet = getOrCreateStylesheet();
 
     // Load and use settings
     loadSettings();
-    hideElementsUsingSettings();
+    updateStyles();
 
     // Listen for messages from popup
     browser.runtime.onMessage.addListener((message) => {
         if (message.command === "updateSettings") {
             settings = message.settings;
-            hideElementsUsingSettings();
+            updateStyles();
             return Promise.resolve({ status: "Settings Applied" });
         }
     });

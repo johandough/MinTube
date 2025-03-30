@@ -1,7 +1,9 @@
 // Define default settings once
 const defaultSettings = {
     enableExtension: true,
+
     hideThumbnails: true,
+    grayscaleImages: false,
     hideNonVidShelves: true,
     hideRelatedVids: true,
     hideHomePage: false,

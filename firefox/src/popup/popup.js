@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Get toggles
     const powerToggle = document.getElementById("powerToggle");
     const hideThumbnailsToggle = document.getElementById("hideThumbnails");
+    const grayscaleImagesToggle = document.getElementById("grayscaleImages");
     const hideNonVidShelvesToggle =
         document.getElementById("hideNonVidShelves");
     const hideRelatedVidsToggle = document.getElementById("hideRelatedVids");
@@ -13,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
             enableExtension: true,
 
             hideThumbnails: true,
+            grayscaleImages: false,
             hideNonVidShelves: true,
             hideRelatedVids: true,
             hideHomePage: false,
@@ -22,6 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
             powerToggle.checked = items.enableExtension;
 
             hideThumbnailsToggle.checked = items.hideThumbnails;
+            grayscaleImagesToggle.checked = items.grayscaleImages;
             hideNonVidShelvesToggle.checked = items.hideNonVidShelves;
             hideRelatedVidsToggle.checked = items.hideRelatedVids;
             hideHomePageToggle.checked = items.hideHomePage;
@@ -34,6 +37,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 enableExtension: powerToggle.checked,
 
                 hideThumbnails: hideThumbnailsToggle.checked,
+                grayscaleImages: grayscaleImagesToggle.checked,
                 hideNonVidShelves: hideNonVidShelvesToggle.checked,
                 hideRelatedVids: hideRelatedVidsToggle.checked,
                 hideHomePage: hideHomePageToggle.checked,
@@ -51,6 +55,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
                                     hideThumbnails:
                                         hideThumbnailsToggle.checked,
+                                    grayscaleImages:
+                                        grayscaleImagesToggle.checked,
                                     hideNonVidShelves:
                                         hideNonVidShelvesToggle.checked,
                                     hideRelatedVids:
@@ -67,6 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
     powerToggle.addEventListener("change", saveSettings);
 
     hideThumbnailsToggle.addEventListener("change", saveSettings);
+    grayscaleImagesToggle.addEventListener("change", saveSettings);
     hideNonVidShelvesToggle.addEventListener("change", saveSettings);
     hideRelatedVidsToggle.addEventListener("change", saveSettings);
     hideHomePageToggle.addEventListener("change", saveSettings);
