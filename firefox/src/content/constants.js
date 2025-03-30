@@ -17,8 +17,9 @@ const thumbnailSelectors = [
     "#thumbnail",
 ];
 const nonVidShelfSelectors = [
-    "ytd-rich-shelf-renderer",
+    "ytd-rich-section-renderer",
     "ytd-reel-shelf-renderer",
+    'a.yt-simple-endpoint[title="Shorts"]',
 ];
 const relatedVidsSelectors = ["#related", ".ytp-ce-element"];
 const homePageSelectors = ['ytd-browse[page-subtype="home"]'];
