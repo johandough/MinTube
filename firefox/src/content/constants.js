@@ -21,7 +21,12 @@ const nonVidShelfSelectors = [
     "ytd-reel-shelf-renderer",
     'a.yt-simple-endpoint[title="Shorts"]',
 ];
-const relatedVidsSelectors = ["#related", ".ytp-ce-element"];
+const relatedVidsSelectors = [
+    "#related",
+    ".ytp-ce-element",
+    "div.videowall-endscreen",
+    "div.ytp-endscreen-content",
+];
 const homePageSelectors = ['ytd-browse[page-subtype="home"]'];
 
 // Stylesheet element constants
