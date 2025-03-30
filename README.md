@@ -34,3 +34,4 @@ Web extension to make youtube less addictive, possible productive
 | Selector                                    | Description                            |
 | ------------------------------------------- | -------------------------------------- |
 | `ytd-browse[page-subtype=&quot;home&quot;]` | Main browse container on the home page |
+| `a.yt-simple-endpoint[title="Home"]`        | Home link in the sidebar navigation    |

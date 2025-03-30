@@ -29,7 +29,10 @@ const relatedVidsSelectors = [
     "div.videowall-endscreen",
     "div.ytp-endscreen-content",
 ];
-const homePageSelectors = ['ytd-browse[page-subtype="home"]'];
+const homePageSelectors = [
+    'ytd-browse[page-subtype="home"]',
+    'a.yt-simple-endpoint[title="Home"]',
+];
 
 // Stylesheet element constants
 const stylesheetID = "mintube-extension-styles";
