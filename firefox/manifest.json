@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "MinTube",
-    "description": "Make youtube YOURS by hiding distracting aspects of youtube (Thumbnails, Shorts, Recommendations, Youtube Playables (who plays these).",
+    "description": "Make youtube less distracting by hiding and modifying various elements such as thumbnails, shorts, recommendations, \"playables\" (who plays these?).",
     "version": "1.1",
 
     "browser_specific_settings": {
