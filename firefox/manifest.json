@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "MinTube",
-    "description": "Make youtube less distracting by hiding and modifying various elements such as thumbnails, shorts, recommendations, \"playables\" (who plays these?).",
+    "description": "Make youtube less distracting by hiding and modifying various elements such as thumbnails, shorts, recommendations, etc",
     "version": "2.0",
 
     "browser_specific_settings": {
