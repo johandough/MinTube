@@ -2,10 +2,10 @@
 const defaultSettings = {
     enableExtension: true,
 
-    hideThumbnails: true,
+    hideThumbnails: false,
     grayscaleImages: false,
     hideNonVidShelves: true,
-    hideRelatedVids: true,
+    hideRelatedVids: false,
     hideHomePage: false,
 };
 
