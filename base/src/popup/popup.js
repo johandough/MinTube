@@ -7,18 +7,11 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("hideNonVidShelves");
     const hideRelatedVidsToggle = document.getElementById("hideRelatedVids");
     const hideHomePageToggle = document.getElementById("hideHomePage");
+    const resetDefaultsBtn = document.getElementById("resetDefaultsBtn");
 
     // Load settings from browser storage
     browser.storage.sync
-        .get({
-            enableExtension: true,
-
-            hideThumbnails: true,
-            grayscaleImages: false,
-            hideNonVidShelves: true,
-            hideRelatedVids: true,
-            hideHomePage: false,
-        })
+        .get(defaultSettings)
         .then((items) => {
             // Update displayed toggles to reflect loaded settings
             powerToggle.checked = items.enableExtension;
@@ -77,4 +70,31 @@ document.addEventListener("DOMContentLoaded", function () {
     hideNonVidShelvesToggle.addEventListener("change", saveSettings);
     hideRelatedVidsToggle.addEventListener("change", saveSettings);
     hideHomePageToggle.addEventListener("change", saveSettings);
+
+    // Reset to default settings
+    resetDefaultsBtn.addEventListener("click", function () {
+        browser.tabs
+            .query({ active: true, currentWindow: true })
+            .then((tabs) => {
+                const activeTab = tabs[0];
+                if (activeTab && activeTab.url && activeTab.url.includes("youtube.com")) {
+                    return browser.tabs.sendMessage(activeTab.id, {
+                        command: "resetSettings",
+                    });
+                }
+            })
+            .then(() => {
+                // Reload settings from storage to reflect defaults in the UI
+                return browser.storage.sync.get(defaultSettings);
+            })
+            .then((items) => {
+                powerToggle.checked = items.enableExtension;
+
+                hideThumbnailsToggle.checked = items.hideThumbnails;
+                grayscaleImagesToggle.checked = items.grayscaleImages;
+                hideNonVidShelvesToggle.checked = items.hideNonVidShelves;
+                hideRelatedVidsToggle.checked = items.hideRelatedVids;
+                hideHomePageToggle.checked = items.hideHomePage;
+            });
+    });
 });
