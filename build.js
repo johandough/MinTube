@@ -12,7 +12,7 @@ const packageJson = JSON.parse(fs.readFileSync(path.join(SRC_DIR, 'package.json'
 const VERSION = packageJson.version;
 
 // Source directory structure (use single unified source - prefer firefox for browser API compatibility)
-const SOURCE_DIR = path.join(SRC_DIR, 'firefox');
+const SOURCE_DIR = path.join(SRC_DIR, 'base');
 
 // Directories to copy from source
 const DIRS_TO_COPY = [
