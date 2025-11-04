@@ -1,23 +1,26 @@
 (() => {
     /* -------------------------- Settings section -------------------------- */
+    // Create settings variable (with defaults)
+    let settings = { ...defaultSettings };
+
     /**
      * Load settings from browser storage
      */
     function loadSettings() {
-        browser.storage.sync
-            .get({
-                hideThumbnails: true,
-                hideNonVidShelfs: true,
-                hideRecommendations: true,
-            })
+        chrome.storage.sync
+            .get(defaultSettings)
             .then((items) => {
                 // Update displayed toggles to reflect loaded settings
+                settings.enableExtension = items.enableExtension;
+
                 settings.hideThumbnails = items.hideThumbnails;
-                settings.hideNonVidShelfs = items.hideNonVidShelfs;
-                settings.hideRecommendations = items.hideRecommendations;
+                settings.grayscaleImages = items.grayscaleImages;
+                settings.hideNonVidShelves = items.hideNonVidShelves;
+                settings.hideRelatedVids = items.hideRelatedVids;
+                settings.hideHomePage = items.hideHomePage;
 
                 // Apply settings
-                hideElementsUsingSettings();
+                updateStyles();
             })
             .catch((error) => {
                 console.error(`${extensionName} error: `, error);
@@ -51,10 +54,12 @@
         let listOfSelectors = [];
         if (settings.hideThumbnails)
             listOfSelectors.push.apply(listOfSelectors, thumbnailSelectors);
-        if (settings.hideNonVidShelfs)
+        if (settings.hideNonVidShelves)
             listOfSelectors.push.apply(listOfSelectors, nonVidShelfSelectors);
-        if (settings.hideRecommendations)
-            listOfSelectors.push.apply(listOfSelectors, recommendSelectors);
+        if (settings.hideRelatedVids)
+            listOfSelectors.push.apply(listOfSelectors, relatedVidsSelectors);
+        if (settings.hideHomePage)
+            listOfSelectors.push.apply(listOfSelectors, homePageSelectors);
         return listOfSelectors;
     }
 
@@ -67,37 +72,41 @@
         let stylesheetContent = "";
         stylesheetContent += listOfSelectors.join(", ");
         stylesheetContent += ` { display: ${displayValue} !important }`;
-        stylesheet.textContent = stylesheetContent;
+        stylesheet.textContent += stylesheetContent;
     }
 
     /**
      * Hide all elements according to settings
      */
-    function hideElementsUsingSettings() {
-        const listOfSelectorsToHide = buildListOfSelectors();
-        setDisplayOfElements(listOfSelectorsToHide, "none");
+    function updateStyles() {
+        stylesheet.textContent = "";
+        if (settings.enableExtension) {
+            // Grayscale images
+            if (settings.grayscaleImages) {
+                stylesheet.textContent += `
+                img {
+                    filter: grayscale(100%);
+                }`;
+            }
+            // Hide selected elements
+            const listOfSelectorsToHide = buildListOfSelectors();
+            setDisplayOfElements(listOfSelectorsToHide, "none");
+        }
     }
 
     /* -------------------------- Run section -------------------------- */
-    // Create settings variable (with defaults)
-    let settings = {
-        hideThumbnails: true,
-        hideNonVidShelfs: true,
-        hideRecommendations: true,
-    };
-
     // Create stylesheet
     const stylesheet = getOrCreateStylesheet();
 
     // Load and use settings
     loadSettings();
-    hideElementsUsingSettings();
+    updateStyles();
 
     // Listen for messages from popup
-    browser.runtime.onMessage.addListener((message) => {
+    chrome.runtime.onMessage.addListener((message) => {
         if (message.command === "updateSettings") {
             settings = message.settings;
-            hideElementsUsingSettings();
+            updateStyles();
             return Promise.resolve({ status: "Settings Applied" });
         }
     });
