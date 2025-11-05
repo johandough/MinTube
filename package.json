@@ -1,6 +1,6 @@
 {
   "name": "focustube",
-  "version": "1.2.0",
+  "version": "2.1.0",
   "description": "Web extension to make youtube less addictive, possible productive",
   "scripts": {
     "build": "node build.js",
