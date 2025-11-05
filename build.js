@@ -50,7 +50,7 @@ function createManifest(browser) {
       default_title: "MinTube",
       default_popup: "src/popup/popup.html"
     },
-    permissions: ["activeTab", "storage"],
+    permissions: ["activeTab", "storage", "tabs"],
     host_permissions: ["*://*.youtube.com/*"],
     content_scripts: [
       {

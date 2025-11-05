@@ -102,6 +102,27 @@
     loadSettings();
     updateStyles();
 
+    // Listen for storage changes (so tabs update when settings change from other tabs/popups)
+    browser.storage.onChanged.addListener((changes, areaName) => {
+        if (areaName === "sync") {
+            // Reload settings when storage changes
+            loadSettings();
+        }
+    });
+
+    // Reload settings when tab becomes visible (for inactive/background tabs)
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+            // Tab became visible, reload settings to ensure they're up to date
+            loadSettings();
+        }
+    });
+
+    // Also reload settings when window regains focus (additional safety check)
+    window.addEventListener("focus", () => {
+        loadSettings();
+    });
+
     // Listen for messages from popup
     browser.runtime.onMessage.addListener((message) => {
         if (message.command === "updateSettings") {

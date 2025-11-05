@@ -23,41 +23,36 @@ document.addEventListener("DOMContentLoaded", function () {
             hideHomePageToggle.checked = items.hideHomePage;
         });
 
-    // Save/sync settings and send message to content script if on youtube.com
+    // Save/sync settings and send message to content script on all YouTube tabs
     function saveSettings() {
+        const newSettings = {
+            enableExtension: powerToggle.checked,
+
+            hideThumbnails: hideThumbnailsToggle.checked,
+            grayscaleImages: grayscaleImagesToggle.checked,
+            hideNonVidShelves: hideNonVidShelvesToggle.checked,
+            hideRelatedVids: hideRelatedVidsToggle.checked,
+            hideHomePage: hideHomePageToggle.checked,
+        };
+
         browser.storage.sync
-            .set({
-                enableExtension: powerToggle.checked,
-
-                hideThumbnails: hideThumbnailsToggle.checked,
-                grayscaleImages: grayscaleImagesToggle.checked,
-                hideNonVidShelves: hideNonVidShelvesToggle.checked,
-                hideRelatedVids: hideRelatedVidsToggle.checked,
-                hideHomePage: hideHomePageToggle.checked,
-            })
+            .set(newSettings)
             .then(() => {
-                // Message content script
+                // Send update message to content scripts in all YouTube tabs
                 browser.tabs
-                    .query({ active: true, currentWindow: true })
+                    .query({ url: "*://*.youtube.com/*" })
                     .then((tabs) => {
-                        if (tabs[0].url.includes("youtube.com")) {
-                            browser.tabs.sendMessage(tabs[0].id, {
+                        tabs.forEach((tab) => {
+                            browser.tabs.sendMessage(tab.id, {
                                 command: "updateSettings",
-                                settings: {
-                                    enableExtension: powerToggle.checked,
-
-                                    hideThumbnails:
-                                        hideThumbnailsToggle.checked,
-                                    grayscaleImages:
-                                        grayscaleImagesToggle.checked,
-                                    hideNonVidShelves:
-                                        hideNonVidShelvesToggle.checked,
-                                    hideRelatedVids:
-                                        hideRelatedVidsToggle.checked,
-                                    hideHomePage: hideHomePageToggle.checked,
-                                },
+                                settings: newSettings,
+                            }).catch(() => {
+                                // Ignore errors (e.g., tab not ready, content script not loaded)
                             });
-                        }
+                        });
+                    })
+                    .catch(() => {
+                        // Ignore query errors
                     });
             });
     }
@@ -73,17 +68,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Reset to default settings
     resetDefaultsBtn.addEventListener("click", function () {
-        browser.tabs
-            .query({ active: true, currentWindow: true })
-            .then((tabs) => {
-                const activeTab = tabs[0];
-                if (activeTab && activeTab.url && activeTab.url.includes("youtube.com")) {
-                    return browser.tabs.sendMessage(activeTab.id, {
-                        command: "resetSettings",
-                    });
-                }
-            })
+        // Reset storage first
+        browser.storage.sync
+            .set({ ...defaultSettings })
             .then(() => {
+                // Send reset message to all YouTube tabs
+                return browser.tabs.query({ url: "*://*.youtube.com/*" });
+            })
+            .then((tabs) => {
+                // Send message to all YouTube tabs
+                tabs.forEach((tab) => {
+                    browser.tabs.sendMessage(tab.id, {
+                        command: "resetSettings",
+                    }).catch(() => {
+                        // Ignore errors (e.g., tab not ready, content script not loaded)
+                    });
+                });
                 // Reload settings from storage to reflect defaults in the UI
                 return browser.storage.sync.get(defaultSettings);
             })
