@@ -7,7 +7,7 @@
      * Load settings from browser storage
      */
     function loadSettings() {
-        chrome.storage.sync
+        browser.storage.sync
             .get(defaultSettings)
             .then((items) => {
                 // Update displayed toggles to reflect loaded settings
@@ -102,12 +102,42 @@
     loadSettings();
     updateStyles();
 
+    // Listen for storage changes (so tabs update when settings change from other tabs/popups)
+    browser.storage.onChanged.addListener((changes, areaName) => {
+        if (areaName === "sync") {
+            // Reload settings when storage changes
+            loadSettings();
+        }
+    });
+
+    // Reload settings when tab becomes visible (for inactive/background tabs)
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+            // Tab became visible, reload settings to ensure they're up to date
+            loadSettings();
+        }
+    });
+
+    // Also reload settings when window regains focus (additional safety check)
+    window.addEventListener("focus", () => {
+        loadSettings();
+    });
+
     // Listen for messages from popup
-    chrome.runtime.onMessage.addListener((message) => {
+    browser.runtime.onMessage.addListener((message) => {
         if (message.command === "updateSettings") {
             settings = message.settings;
             updateStyles();
             return Promise.resolve({ status: "Settings Applied" });
+        } else if (message.command === "resetSettings") {
+            // Persist defaults and apply immediately
+            return browser.storage.sync
+                .set({ ...defaultSettings })
+                .then(() => {
+                    settings = { ...defaultSettings };
+                    updateStyles();
+                    return { status: "Settings Reset" };
+                });
         }
     });
 })();
