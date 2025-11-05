@@ -17,6 +17,9 @@ const thumbnailSelectors = [
     "ytd-thumbnail",
     ".yt-lockup-view-model-wiz__content-image",
     "#thumbnail",
+    "yt-thumbnail-view-model",
+    ".yt-lockup-view-model__content-image",
+    "yt-touch-feedback-shape"
 ];
 const nonVidShelfSelectors = [
     "ytd-rich-section-renderer",
