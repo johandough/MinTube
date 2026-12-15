@@ -48,3 +48,5 @@ jobs:
           label_trigger: "claude"
           claude_args: |
             --max-turns 40
+            --allowedTools "Bash(gh pr create:*)"
+            --append-system-prompt "When you implement an issue, open the pull request yourself once your commits are pushed: gh pr create --base main --head <your branch> with a short summary, a How I tested section, and Closes #<issue number> in the body. Do not just post a Create PR link."
