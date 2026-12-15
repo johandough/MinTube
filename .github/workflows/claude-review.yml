@@ -2,11 +2,12 @@ name: Claude Code Review
 
 # One automatic review-and-fix round per PR, then hand-off to a human.
 #   1. review: one review pass at max effort. Comments only, read-only checkout.
-#   2. fix (only PRs on claude/* branches): the writer fixes the findings it agrees
+#   2. fix (only PRs on claude/issue-* branches): the writer fixes the findings it agrees
 #      with in one push, replies on each review comment, then the PR gets the
 #      `ready-for-human-review` label. Pushes don't trigger another review.
-# Triggers: PR opened, reopened, or marked ready (drafts skipped).
-# Add the `review` label to run one more round by hand.
+# Automatic only for PRs written by the factory: claude/issue-* branches, which both the
+# daily run and the claude-label / @claude Action use. Drafts are skipped.
+# Any other PR is reviewed only when you add the `review` label (also re-runs a round).
 on:
   pull_request:
     types: [opened, reopened, ready_for_review, labeled]
@@ -19,7 +20,8 @@ jobs:
   review:
     if: |
       github.event.pull_request.draft == false &&
-      (github.event.action != 'labeled' || github.event.label.name == 'review')
+      ((github.event.action != 'labeled' && startsWith(github.event.pull_request.head.ref, 'claude/issue-')) ||
+       (github.event.action == 'labeled' && github.event.label.name == 'review'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -62,8 +64,8 @@ jobs:
 
   fix:
     needs: review
-    # Only Claude-written PRs (claude/* branches from the @claude Action or the daily run).
-    if: startsWith(github.event.pull_request.head.ref, 'claude/')
+    # Only factory PRs (claude/issue-* branches from the daily run or the claude-label Action).
+    if: startsWith(github.event.pull_request.head.ref, 'claude/issue-')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
