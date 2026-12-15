@@ -62,7 +62,8 @@ jobs:
             reviewer should test by hand.
           claude_args: |
             --effort max
-            --max-turns 40
+            # Max-effort reviews can use 40+ turns; going over the cap fails the job and skips the fix.
+            --max-turns 100
             --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
 
   fix:
@@ -112,7 +113,7 @@ jobs:
             - Finish with one `gh pr comment` starting with "Ready for human review:"
               that lists what was fixed, what was left for the human, and what to check by hand.
           claude_args: |
-            --max-turns 60
+            --max-turns 100
             --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh api:*)"
 
       # Uses GITHUB_TOKEN, so adding labels here does not trigger another workflow run.
