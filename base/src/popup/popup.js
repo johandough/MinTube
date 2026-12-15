@@ -3,8 +3,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const powerToggle = document.getElementById("powerToggle");
     const hideThumbnailsToggle = document.getElementById("hideThumbnails");
     const grayscaleImagesToggle = document.getElementById("grayscaleImages");
-    const hideNonVidShelvesToggle =
-        document.getElementById("hideNonVidShelves");
+    const hideShortsToggle = document.getElementById("hideShorts");
+    const hidePlayablesToggle = document.getElementById("hidePlayables");
     const hideRelatedVidsToggle = document.getElementById("hideRelatedVids");
     const hideHomePageToggle = document.getElementById("hideHomePage");
     const resetDefaultsBtn = document.getElementById("resetDefaultsBtn");
@@ -18,7 +18,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             hideThumbnailsToggle.checked = items.hideThumbnails;
             grayscaleImagesToggle.checked = items.grayscaleImages;
-            hideNonVidShelvesToggle.checked = items.hideNonVidShelves;
+            hideShortsToggle.checked = items.hideShorts;
+            hidePlayablesToggle.checked = items.hidePlayables;
             hideRelatedVidsToggle.checked = items.hideRelatedVids;
             hideHomePageToggle.checked = items.hideHomePage;
         });
@@ -30,7 +31,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             hideThumbnails: hideThumbnailsToggle.checked,
             grayscaleImages: grayscaleImagesToggle.checked,
-            hideNonVidShelves: hideNonVidShelvesToggle.checked,
+            hideShorts: hideShortsToggle.checked,
+            hidePlayables: hidePlayablesToggle.checked,
             hideRelatedVids: hideRelatedVidsToggle.checked,
             hideHomePage: hideHomePageToggle.checked,
         };
@@ -62,7 +64,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     hideThumbnailsToggle.addEventListener("change", saveSettings);
     grayscaleImagesToggle.addEventListener("change", saveSettings);
-    hideNonVidShelvesToggle.addEventListener("change", saveSettings);
+    hideShortsToggle.addEventListener("change", saveSettings);
+    hidePlayablesToggle.addEventListener("change", saveSettings);
     hideRelatedVidsToggle.addEventListener("change", saveSettings);
     hideHomePageToggle.addEventListener("change", saveSettings);
 
@@ -92,7 +95,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 hideThumbnailsToggle.checked = items.hideThumbnails;
                 grayscaleImagesToggle.checked = items.grayscaleImages;
-                hideNonVidShelvesToggle.checked = items.hideNonVidShelves;
+                hideShortsToggle.checked = items.hideShorts;
+                hidePlayablesToggle.checked = items.hidePlayables;
                 hideRelatedVidsToggle.checked = items.hideRelatedVids;
                 hideHomePageToggle.checked = items.hideHomePage;
             });

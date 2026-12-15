@@ -12,13 +12,20 @@ Web extension to make youtube less addictive, possible productive
 | `.yt-lockup-view-model-wiz__content-image` | Appeared once when loading YouTube          |
 | `#thumbnail`                               | Common div container for thumbnail elements |
 
-### Non-Video Shelves / Shorts
+### Shorts
 
 | Selector                                         | Description                                         |
 | ------------------------------------------------ | --------------------------------------------------- |
-| `ytd-rich-section-renderer`                      | Shelves on YouTube home page (shorts and playables) |
+| `ytd-rich-section-renderer:has(...)`             | Home page shelves containing Shorts                 |
 | `ytd-reel-shelf-renderer`                        | Reels/Shorts shelf typically on subscription page   |
 | `a.yt-simple-endpoint[title=&quot;Shorts&quot;]` | Shorts link in the sidebar navigation               |
+
+### Playables
+
+| Selector                                          | Description                                |
+| ------------------------------------------------- | ------------------------------------------ |
+| `ytd-rich-section-renderer:has(a[href*=playables])` | Home page shelves containing Playables     |
+| `a.yt-simple-endpoint[title="Playables"]`         | Playables link in the sidebar navigation   |
 
 ### Related Videos
 
