@@ -1,15 +1,19 @@
 name: Claude Code Review
 
 # One automatic review-and-fix round per PR, then hand-off to a human.
-#   1. review: one review pass at max effort. Comments only, read-only checkout.
-#   2. fix (only PRs on claude/* branches): the writer fixes the findings it agrees
-#      with in one push, replies on each review comment, then the PR gets the
-#      `ready-for-human-review` label. Pushes don't trigger another review.
-# Triggers: PR opened, reopened, or marked ready (drafts skipped).
-# Add the `review` label to run one more round by hand.
+#   1. review: one review pass at high effort. Comments only, read-only checkout.
+#   2. fix (auto-review only): the writer fixes the findings it agrees with in one push,
+#      replies on each review comment, then the PR gets the `ready-for-human-review`
+#      label. Pushes don't trigger another review.
+# Labels decide what runs (drafts are skipped):
+#   `auto-review`: review + one fix round. The daily run and the claude-label Action add it
+#                  when they open a PR. Remove and re-add it to run another round.
+#   `review`:      review only, for any PR.
+# Labels must be added with a user or GitHub App token; GitHub does not start workflows
+# for labels added with an Actions GITHUB_TOKEN.
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review, labeled]
+    types: [labeled, ready_for_review]
 
 concurrency:
   group: claude-review-${{ github.event.pull_request.number }}
@@ -19,7 +23,8 @@ jobs:
   review:
     if: |
       github.event.pull_request.draft == false &&
-      (github.event.action != 'labeled' || github.event.label.name == 'review')
+      ((github.event.action == 'labeled' && contains(fromJSON('["auto-review","review"]'), github.event.label.name)) ||
+       (github.event.action == 'ready_for_review' && contains(github.event.pull_request.labels.*.name, 'auto-review')))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -56,14 +61,17 @@ jobs:
             verdict (looks good / needs changes), the issue count, and anything the
             reviewer should test by hand.
           claude_args: |
-            --effort max
-            --max-turns 40
+            --effort high
+            # Going over the turn cap fails the job and skips the fix, so keep it generous.
+            --max-turns 100
             --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
 
   fix:
     needs: review
-    # Only Claude-written PRs (claude/* branches from the @claude Action or the daily run).
-    if: startsWith(github.event.pull_request.head.ref, 'claude/')
+    # Only for auto-review runs (not the review-only `review` label).
+    if: |
+      (github.event.action == 'labeled' && github.event.label.name == 'auto-review') ||
+      github.event.action == 'ready_for_review'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -105,7 +113,7 @@ jobs:
             - Finish with one `gh pr comment` starting with "Ready for human review:"
               that lists what was fixed, what was left for the human, and what to check by hand.
           claude_args: |
-            --max-turns 60
+            --max-turns 100
             --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh api:*)"
 
       # Uses GITHUB_TOKEN, so adding labels here does not trigger another workflow run.
