@@ -72,10 +72,10 @@
      * @param {String[]} displayValue CSS display value to set matching elements to
      */
     function setDisplayOfElements(listOfSelectors, displayValue) {
-        let stylesheetContent = "";
-        stylesheetContent += listOfSelectors.join(", ");
-        stylesheetContent += ` { display: ${displayValue} !important }`;
-        stylesheet.textContent += stylesheetContent;
+        // One rule per selector so an unsupported selector only drops itself
+        stylesheet.textContent += listOfSelectors
+            .map((selector) => `${selector} { display: ${displayValue} !important }\n`)
+            .join("");
     }
 
     /**

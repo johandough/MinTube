@@ -69,7 +69,7 @@ function createManifest(browser) {
     manifest.browser_specific_settings = {
       gecko: {
         id: "{4a8e4a26-171e-438f-90ef-d3f3f4b652b4}",
-        strict_min_version: "109.0"
+        strict_min_version: "121.0"
       }
     };
   }
