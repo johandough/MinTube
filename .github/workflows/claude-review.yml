@@ -1,7 +1,7 @@
 name: Claude Code Review
 
 # One automatic review-and-fix round per PR, then hand-off to a human.
-#   1. review: one review pass at max effort. Comments only, read-only checkout.
+#   1. review: one review pass at high effort. Comments only, read-only checkout.
 #   2. fix (auto-review only): the writer fixes the findings it agrees with in one push,
 #      replies on each review comment, then the PR gets the `ready-for-human-review`
 #      label. Pushes don't trigger another review.
@@ -61,8 +61,8 @@ jobs:
             verdict (looks good / needs changes), the issue count, and anything the
             reviewer should test by hand.
           claude_args: |
-            --effort max
-            # Max-effort reviews can use 40+ turns; going over the cap fails the job and skips the fix.
+            --effort high
+            # Going over the turn cap fails the job and skips the fix, so keep it generous.
             --max-turns 100
             --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
 
