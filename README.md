@@ -12,13 +12,21 @@ Web extension to make youtube less addictive, possible productive
 | `.yt-lockup-view-model-wiz__content-image` | Appeared once when loading YouTube          |
 | `#thumbnail`                               | Common div container for thumbnail elements |
 
-### Non-Video Shelves / Shorts
+### Shorts
 
-| Selector                                         | Description                                         |
-| ------------------------------------------------ | --------------------------------------------------- |
-| `ytd-rich-section-renderer`                      | Shelves on YouTube home page (shorts and playables) |
-| `ytd-reel-shelf-renderer`                        | Reels/Shorts shelf typically on subscription page   |
-| `a.yt-simple-endpoint[title=&quot;Shorts&quot;]` | Shorts link in the sidebar navigation               |
+| Selector                                                    | Description                                       |
+| ----------------------------------------------------------- | ------------------------------------------------- |
+| `ytd-reel-shelf-renderer`                                   | Reels/Shorts shelf typically on subscription page |
+| `ytd-rich-section-renderer:has(ytd-reel-shelf-renderer)`    | Home page sections containing a Shorts shelf      |
+| `ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model)` | Home page sections containing Shorts items      |
+| `a.yt-simple-endpoint[title="Shorts"]`                      | Shorts link in the sidebar navigation             |
+
+### Playables
+
+| Selector                                                     | Description                                 |
+| ------------------------------------------------------------ | ------------------------------------------- |
+| `ytd-rich-section-renderer:has(a[href*="/playables"])`       | Home page sections linking to Playables     |
+| `a.yt-simple-endpoint[title="Playables"]`                    | Playables link in the sidebar navigation    |
 
 ### Related Videos
 

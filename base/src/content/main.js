@@ -15,7 +15,8 @@
 
                 settings.hideThumbnails = items.hideThumbnails;
                 settings.grayscaleImages = items.grayscaleImages;
-                settings.hideNonVidShelves = items.hideNonVidShelves;
+                settings.hideShorts = items.hideShorts;
+                settings.hidePlayables = items.hidePlayables;
                 settings.hideRelatedVids = items.hideRelatedVids;
                 settings.hideHomePage = items.hideHomePage;
 
@@ -54,8 +55,10 @@
         let listOfSelectors = [];
         if (settings.hideThumbnails)
             listOfSelectors.push.apply(listOfSelectors, thumbnailSelectors);
-        if (settings.hideNonVidShelves)
-            listOfSelectors.push.apply(listOfSelectors, nonVidShelfSelectors);
+        if (settings.hideShorts)
+            listOfSelectors.push.apply(listOfSelectors, shortsSelectors);
+        if (settings.hidePlayables)
+            listOfSelectors.push.apply(listOfSelectors, playablesSelectors);
         if (settings.hideRelatedVids)
             listOfSelectors.push.apply(listOfSelectors, relatedVidsSelectors);
         if (settings.hideHomePage)
