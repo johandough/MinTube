@@ -4,9 +4,11 @@ import {
     defaultSettings,
     extensionName,
     homePageSelectors,
+    migrateSettings,
     type Message,
-    nonVidShelfSelectors,
+    playablesSelectors,
     relatedVidsSelectors,
+    shortsSelectors,
     type Settings,
     stylesheetID,
     thumbnailSelectors,
@@ -35,7 +37,8 @@ function main() {
 
                 settings.hideThumbnails = items.hideThumbnails;
                 settings.grayscaleImages = items.grayscaleImages;
-                settings.hideNonVidShelves = items.hideNonVidShelves;
+                settings.hideShorts = items.hideShorts;
+                settings.hidePlayables = items.hidePlayables;
                 settings.hideRelatedVids = items.hideRelatedVids;
                 settings.hideHomePage = items.hideHomePage;
 
@@ -74,8 +77,10 @@ function main() {
         let listOfSelectors: string[] = [];
         if (settings.hideThumbnails)
             listOfSelectors.push.apply(listOfSelectors, thumbnailSelectors);
-        if (settings.hideNonVidShelves)
-            listOfSelectors.push.apply(listOfSelectors, nonVidShelfSelectors);
+        if (settings.hideShorts)
+            listOfSelectors.push.apply(listOfSelectors, shortsSelectors);
+        if (settings.hidePlayables)
+            listOfSelectors.push.apply(listOfSelectors, playablesSelectors);
         if (settings.hideRelatedVids)
             listOfSelectors.push.apply(listOfSelectors, relatedVidsSelectors);
         if (settings.hideHomePage)
@@ -89,10 +94,10 @@ function main() {
      * @param {String[]} displayValue CSS display value to set matching elements to
      */
     function setDisplayOfElements(listOfSelectors: string[], displayValue: string) {
-        let stylesheetContent = "";
-        stylesheetContent += listOfSelectors.join(", ");
-        stylesheetContent += ` { display: ${displayValue} !important }`;
-        stylesheet.textContent += stylesheetContent;
+        // One rule per selector so an unsupported selector only drops itself
+        stylesheet.textContent += listOfSelectors
+            .map((selector) => `${selector} { display: ${displayValue} !important }\n`)
+            .join("");
     }
 
     /**
@@ -119,7 +124,7 @@ function main() {
     const stylesheet = getOrCreateStylesheet();
 
     // Load and use settings
-    loadSettings();
+    migrateSettings().catch(() => {}).then(loadSettings);
     updateStyles();
 
     // Listen for storage changes (so tabs update when settings change from other tabs/popups)

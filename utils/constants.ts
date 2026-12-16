@@ -1,9 +1,12 @@
+import { browser } from "wxt/browser";
+
 export type Settings = {
     enableExtension: boolean;
 
     hideThumbnails: boolean;
     grayscaleImages: boolean;
-    hideNonVidShelves: boolean;
+    hideShorts: boolean;
+    hidePlayables: boolean;
     hideRelatedVids: boolean;
     hideHomePage: boolean;
 };
@@ -19,7 +22,8 @@ export const defaultSettings: Settings = {
 
     hideThumbnails: false,
     grayscaleImages: false,
-    hideNonVidShelves: true,
+    hideShorts: true,
+    hidePlayables: true,
     hideRelatedVids: false,
     hideHomePage: false,
 };
@@ -36,10 +40,16 @@ export const thumbnailSelectors = [
     ".yt-lockup-view-model__content-image",
     "yt-touch-feedback-shape"
 ];
-export const nonVidShelfSelectors = [
-    "ytd-rich-section-renderer",
+export const shortsSelectors = [
     "ytd-reel-shelf-renderer",
+    "ytd-rich-section-renderer:has(ytd-reel-shelf-renderer)",
+    "ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model)",
     'a.yt-simple-endpoint[title="Shorts"]',
+];
+export const playablesSelectors = [
+    'ytd-rich-section-renderer:has(mini-game-card-view-model)',
+    'ytd-rich-section-renderer:has(a[href*="/playables"])',
+    'a.yt-simple-endpoint[title="Playables"]',
 ];
 export const relatedVidsSelectors = [
     "#related",
@@ -54,3 +64,14 @@ export const homePageSelectors = [
 
 // Stylesheet element constants
 export const stylesheetID = "mintube-extension-styles";
+
+/**
+ * 2.2.0 split hideNonVidShelves into hideShorts and hidePlayables. Carry a saved value over to
+ * both new keys once, then remove the old key, so users keep their choice.
+ */
+export async function migrateSettings(): Promise<void> {
+    const { hideNonVidShelves } = await browser.storage.sync.get("hideNonVidShelves");
+    if (typeof hideNonVidShelves !== "boolean") return;
+    await browser.storage.sync.set({ hideShorts: hideNonVidShelves, hidePlayables: hideNonVidShelves });
+    await browser.storage.sync.remove("hideNonVidShelves");
+}
