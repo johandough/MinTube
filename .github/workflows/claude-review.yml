@@ -8,7 +8,7 @@ name: Claude Code Review
 # Labels decide what runs (drafts are skipped):
 #   `ai-review-fix`: review + one fix round. The daily run and the claude-label Action add it
 #                    when they open a PR. Remove and re-add it to run another round.
-#   `ai-review-only`: review only, for any PR.
+#   `ai-review-only`: review only, for any PR. Remove and re-add it to review again.
 # Labels must be added with a user or GitHub App token; GitHub does not start workflows
 # for labels added with an Actions GITHUB_TOKEN.
 on:
@@ -137,5 +137,3 @@ jobs:
           gh api "repos/$REPO/labels" -f name=ready-for-human-review -f color=0e8a16 \
             -f description="Claude review + fix round done; waiting on a human" >/dev/null 2>&1 || true
           gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=ready-for-human-review" >/dev/null
-          # Clear the manual re-run label so it can be added again later.
-          gh api -X DELETE "repos/$REPO/issues/$PR/labels/ai-review-only" >/dev/null 2>&1 || true
