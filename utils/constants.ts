@@ -44,8 +44,6 @@ export const shortsSelectors = [
     "ytd-reel-shelf-renderer",
     "ytd-rich-section-renderer:has(ytd-reel-shelf-renderer)",
     "ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model)",
-    // Shorts tab on channel pages (inspected live 2026-12-16)
-    'yt-tab-shape[tab-title="Shorts"]',
     'a.yt-simple-endpoint[title="Shorts"]',
 ];
 export const playablesSelectors = [
