@@ -104,38 +104,44 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - uses: actions/download-artifact@v4
         with:
           name: zips
           path: release
-      - name: Unzip
+      - name: Read the add-on ID
+        id: addon
         env:
           VERSION: ${{ needs.build.outputs.version }}
-        run: unzip -q "release/MinTube-firefox-$VERSION.zip" -d firefox
+        run: |
+          unzip -q "release/MinTube-firefox-$VERSION.zip" -d firefox
+          echo "guid=$(node -p "require('./firefox/manifest.json').browser_specific_settings.gecko.id")" >> "$GITHUB_OUTPUT"
 
       # Makes re-runs safe: AMO rejects a version it already has, so skip if it's there.
+      # wxt submit has no such check of its own.
       - name: Check whether AMO already has this version
         id: amo
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
           VERSION: ${{ needs.build.outputs.version }}
-        run: |
-          guid=$(node -p "require('./firefox/manifest.json').browser_specific_settings.gecko.id")
-          node .github/scripts/amo-version-exists.js "$guid" "$VERSION"
+        run: node .github/scripts/amo-version-exists.js "${{ steps.addon.outputs.guid }}" "$VERSION"
 
-      # The code is bundled, so AMO needs the source code too:
-      # https://extensionworkshop.com/documentation/publish/source-code-submission/
+      # Uploads the zip and the sources zip (AMO needs the source of bundled code:
+      # https://extensionworkshop.com/documentation/publish/source-code-submission/), then submits
+      # the version for review. Docs: https://wxt.dev/guide/essentials/publishing.html
       - name: Submit to Firefox Add-ons
         if: steps.amo.outputs.exists == 'false'
         env:
-          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
-          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          FIREFOX_EXTENSION_ID: ${{ steps.addon.outputs.guid }}
+          FIREFOX_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          FIREFOX_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          npx --yes web-ext@10.10.0 sign --source-dir firefox --artifacts-dir web-ext-artifacts \
-            --channel listed --approval-timeout 0 \
-            --upload-source-code "release/MinTube-sources-$VERSION.zip"
+          npm ci
+          npx wxt submit --firefox-channel listed \
+            --firefox-zip "release/MinTube-firefox-$VERSION.zip" \
+            --firefox-sources-zip "release/MinTube-sources-$VERSION.zip"
 
   release:
     needs: [build, chrome, firefox]
