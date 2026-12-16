@@ -1,0 +1,152 @@
+name: Publish
+
+# On every push to main, publishes the version in package.json to the Chrome Web Store and
+# Firefox Add-ons (both submit for review), then tags it and creates a GitHub Release with the zips.
+# Skips when the tag for that version already exists (e.g. merges that only changed .github/).
+# Run it manually with dry_run (the default) to build the zips without publishing.
+#
+# Secrets: CHROME_SERVICE_ACCOUNT_KEY, CHROME_PUBLISHER_ID, CHROME_EXTENSION_ID,
+#          AMO_JWT_ISSUER, AMO_JWT_SECRET. Setup steps: .github/RELEASING.md
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build the zips only; don't publish, tag or release
+        type: boolean
+        default: true
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Decide whether to publish
+        id: version
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: building $version without publishing."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "Tag v$version already exists; nothing to publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Publishing $version."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build zips
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm ci
+          npm run package:all
+          mkdir -p release
+          mv dist/chrome.zip "release/MinTube-chrome-$VERSION.zip"
+          mv dist/firefox.zip "release/MinTube-firefox-$VERSION.zip"
+          ls -l release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zips
+          path: release/
+          if-no-files-found: error
+
+  chrome:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: zips
+          path: release
+      - name: Upload and submit to Chrome Web Store
+        env:
+          CHROME_SERVICE_ACCOUNT_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_KEY }}
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: node .github/scripts/chrome-publish.js "release/MinTube-chrome-$VERSION.zip" "$VERSION"
+
+  firefox:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: zips
+          path: release
+      - name: Unzip
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: unzip -q "release/MinTube-firefox-$VERSION.zip" -d firefox
+
+      # Makes re-runs safe: AMO rejects a version it already has, so skip if it's there.
+      - name: Check whether AMO already has this version
+        id: amo
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          guid=$(node -p "require('./firefox/manifest.json').browser_specific_settings.gecko.id")
+          node .github/scripts/amo-version-exists.js "$guid" "$VERSION"
+
+      - name: Submit to Firefox Add-ons
+        if: steps.amo.outputs.exists == 'false'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          npx --yes web-ext@10.10.0 sign --source-dir firefox --artifacts-dir web-ext-artifacts \
+            --channel listed --approval-timeout 0
+
+  release:
+    needs: [build, chrome, firefox]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: zips
+          path: release
+      - name: Tag and create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "v$VERSION" release/*.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v$VERSION" --generate-notes
