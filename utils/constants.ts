@@ -45,6 +45,8 @@ export const shortsSelectors = [
     "ytd-rich-section-renderer:has(ytd-reel-shelf-renderer)",
     "ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model)",
     'a.yt-simple-endpoint[title="Shorts"]',
+    // Shorts shelf in search results (markup inspected live on youtube.com/results, 2026-12-16)
+    "grid-shelf-view-model:has(ytm-shorts-lockup-view-model)",
 ];
 export const playablesSelectors = [
     'ytd-rich-section-renderer:has(mini-game-card-view-model)',

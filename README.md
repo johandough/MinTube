@@ -45,6 +45,7 @@ npm run package:all     # dist/chrome.zip, dist/firefox.zip and dist/sources.zip
 | `ytd-rich-section-renderer:has(ytd-reel-shelf-renderer)`    | Home page sections containing a Shorts shelf      |
 | `ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model)` | Home page sections containing Shorts items      |
 | `a.yt-simple-endpoint[title="Shorts"]`                      | Shorts link in the sidebar navigation             |
+| `grid-shelf-view-model:has(ytm-shorts-lockup-view-model)`   | Shorts shelves in search results                  |
 
 ### Playables
 
