@@ -47,9 +47,9 @@ Add these as repository secrets (Settings → Secrets and variables → Actions)
 The workflow passes these to `wxt submit` under its own names: the JSON key is split into
 `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` and `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` (with
 `CHROME_API_VERSION=v2`), `CHROME_PUBLISHER_ID` and `CHROME_EXTENSION_ID` keep their names, and
-the AMO values become `FIREFOX_JWT_ISSUER` and `FIREFOX_JWT_SECRET`. `FIREFOX_EXTENSION_ID` is the
-Gecko ID from `wxt.config.ts` (`{4a8e4a26-171e-438f-90ef-d3f3f4b652b4}`). Set the same variables to
-run `wxt submit` locally.
+the AMO values become `FIREFOX_JWT_ISSUER` and `FIREFOX_JWT_SECRET`. `FIREFOX_EXTENSION_ID` is
+the AMO slug `mintube`, not the Gecko ID: `wxt submit` strips the ID's curly braces and AMO then
+answers 404. Set the same variables to run `wxt submit` locally.
 
 ### Chrome Web Store (service account)
 

@@ -166,7 +166,9 @@ jobs:
       - name: Submit to Firefox Add-ons
         if: steps.amo.outputs.exists == 'false'
         env:
-          FIREFOX_EXTENSION_ID: ${{ steps.addon.outputs.guid }}
+          # The AMO slug, not the Gecko ID: wxt submit strips the ID's curly braces and AMO then
+          # answers 404. https://addons.mozilla.org/firefox/addon/mintube/
+          FIREFOX_EXTENSION_ID: mintube
           FIREFOX_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
           FIREFOX_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
           VERSION: ${{ needs.build.outputs.version }}
