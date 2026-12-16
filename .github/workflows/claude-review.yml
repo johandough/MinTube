@@ -56,11 +56,8 @@ jobs:
             an issue. Report only issues you are confident about; skip style nits.
 
             Also check that the PR stays easy for a human to review:
-            - Scope and size: flag a PR over ~500 changed lines (additions + deletions,
-              excluding lockfiles and generated files; see
-              `gh pr view --json additions,deletions,files`), one that mixes more than
-              one purpose, or one with changes unrelated to its stated goal. Put these
-              in the summary, not inline.
+            - Unrelated changes: flag changes that have nothing to do with the PR's
+              stated goal.
             - Unnecessary code: flag code that reimplements what the codebase, the
               standard library or an installed dependency already provides, and
               speculative abstractions, options or layers the PR does not need yet.
