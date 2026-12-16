@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const hideRelatedVidsToggle = document.getElementById("hideRelatedVids") as HTMLInputElement;
     const hideHomePageToggle = document.getElementById("hideHomePage") as HTMLInputElement;
     const resetDefaultsBtn = document.getElementById("resetDefaultsBtn") as HTMLButtonElement;
+    const aboutBtn = document.getElementById("aboutBtn") as HTMLButtonElement;
 
     // Load settings from browser storage
     migrateSettings()
@@ -73,6 +74,11 @@ document.addEventListener("DOMContentLoaded", function () {
     hidePlayablesToggle.addEventListener("change", saveSettings);
     hideRelatedVidsToggle.addEventListener("change", saveSettings);
     hideHomePageToggle.addEventListener("change", saveSettings);
+
+    // Open the About page (the extension's options page)
+    aboutBtn.addEventListener("click", function () {
+        browser.runtime.openOptionsPage().then(() => window.close());
+    });
 
     // Reset to default settings
     resetDefaultsBtn.addEventListener("click", function () {

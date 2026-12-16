@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "wxt";
 import { extensionName } from "./utils/constants";
+import { readmeOptionsEnd, readmeOptionsStart, readmeOptionsTable } from "./utils/options";
 
 // Docs: https://wxt.dev/guide/essentials/config/manifest
 export default defineConfig({
@@ -47,6 +49,18 @@ export default defineConfig({
     }),
 
     hooks: {
+        // The About page and the README share utils/options.ts; stop the build if the README table drifts.
+        "build:before": () => {
+            const readme = readFileSync(resolve("README.md"), "utf8");
+            const start = readme.indexOf(readmeOptionsStart);
+            const end = readme.indexOf(readmeOptionsEnd);
+            const table = start < 0 || end < 0 ? null : readme.slice(start + readmeOptionsStart.length, end).trim();
+            if (table !== readmeOptionsTable()) {
+                throw new Error(
+                    `README.md's options table doesn't match utils/options.ts. Put this between ${readmeOptionsStart} and ${readmeOptionsEnd}:\n\n${readmeOptionsTable()}\n`,
+                );
+            }
+        },
         // Ship LICENSE and README.md in each build, as the old build.js did.
         "build:publicAssets": (_wxt, files) => {
             for (const file of ["LICENSE", "README.md"]) {
