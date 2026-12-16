@@ -2,12 +2,17 @@
 // Checks whether the Chrome Web Store already has a version submitted or published, so a re-run
 // of the publish workflow can skip `wxt submit` instead of failing on a duplicate version.
 // Writes exists=true|false to $GITHUB_OUTPUT.
+//
+// With --submit-draft, it instead submits the item's current draft for review, then fails unless
+// the submitted revision holds <version>. The workflow uses this when `wxt submit` fails, to cover
+// a previous run that uploaded this version but failed before submitting it: the store then
+// refuses the repeat upload, but the draft already holds the version.
 // Auth: a service account linked in the Developer Dashboard (Account section).
 // Docs: https://developer.chrome.com/docs/webstore/using-api
 //       https://developer.chrome.com/docs/webstore/service-accounts
 //
 // Env: CHROME_SERVICE_ACCOUNT_KEY (JSON key), CHROME_PUBLISHER_ID, CHROME_EXTENSION_ID
-// Usage: node chrome-version-exists.js <version>
+// Usage: node chrome-version-exists.js <version> [--submit-draft]
 //
 // Network errors, 429s and 5xx responses are retried.
 
@@ -93,12 +98,24 @@ function holdsVersion(revision, version) {
 }
 
 async function main() {
-  const [version] = process.argv.slice(2);
+  const [version, mode] = process.argv.slice(2);
   if (!version) throw new Error('Missing version argument');
 
   const key = JSON.parse(requireEnv('CHROME_SERVICE_ACCOUNT_KEY'));
   const item = `publishers/${requireEnv('CHROME_PUBLISHER_ID')}/items/${requireEnv('CHROME_EXTENSION_ID')}`;
   const token = await getAccessToken(key);
+
+  if (mode === '--submit-draft') {
+    console.log('Submitting the current draft for review...');
+    const publish = await call(token, 'POST', `${API}/v2/${item}:publish`);
+    console.log(JSON.stringify(publish));
+    const after = await call(token, 'GET', `${API}/v2/${item}:fetchStatus`);
+    if (!holdsVersion(after.submittedItemRevisionStatus, version) && !holdsVersion(after.publishedItemRevisionStatus, version)) {
+      throw new Error(`The draft did not hold version ${version}, so it was not this run's upload. See the wxt submit error above.`);
+    }
+    console.log(`Version ${version} submitted from the draft.`);
+    return;
+  }
 
   const status = await call(token, 'GET', `${API}/v2/${item}:fetchStatus`);
   let exists = false;

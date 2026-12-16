@@ -116,9 +116,12 @@ jobs:
           CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL=$(jq -r .client_email <<< "$CHROME_SERVICE_ACCOUNT_KEY")
           CHROME_SERVICE_ACCOUNT_PRIVATE_KEY=$(jq -r .private_key <<< "$CHROME_SERVICE_ACCOUNT_KEY")
           export CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL CHROME_SERVICE_ACCOUNT_PRIVATE_KEY
-          unset CHROME_SERVICE_ACCOUNT_KEY
           npm ci
-          npx wxt submit --chrome-zip "release/MinTube-chrome-$VERSION.zip"
+          npx wxt submit --chrome-zip "release/MinTube-chrome-$VERSION.zip" && exit 0
+          # A previous run may have uploaded this version but failed before submitting it; the store
+          # then refuses the repeat upload. Submit the draft instead (fails if it isn't this version).
+          echo "wxt submit failed; trying to submit an already-uploaded draft of $VERSION."
+          node .github/scripts/chrome-version-exists.js "$VERSION" --submit-draft
 
   firefox:
     needs: build
