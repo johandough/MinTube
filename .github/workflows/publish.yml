@@ -90,6 +90,9 @@ jobs:
         with:
           name: zips
           path: release
+      # Installed in a step without secrets, so package install scripts can't read them.
+      - name: Install dependencies
+        run: npm ci
 
       # Makes re-runs safe: the store rejects a version it already has, so skip if it's there.
       # wxt submit has no such check of its own.
@@ -116,7 +119,6 @@ jobs:
           CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL=$(jq -r .client_email <<< "$CHROME_SERVICE_ACCOUNT_KEY")
           CHROME_SERVICE_ACCOUNT_PRIVATE_KEY=$(jq -r .private_key <<< "$CHROME_SERVICE_ACCOUNT_KEY")
           export CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL CHROME_SERVICE_ACCOUNT_PRIVATE_KEY
-          npm ci
           npx wxt submit --chrome-zip "release/MinTube-chrome-$VERSION.zip" && exit 0
           # A previous run may have uploaded this version but failed before submitting it; the store
           # then refuses the repeat upload. Submit the draft instead (fails if it isn't this version).
@@ -137,6 +139,9 @@ jobs:
         with:
           name: zips
           path: release
+      # Installed in a step without secrets, so package install scripts can't read them.
+      - name: Install dependencies
+        run: npm ci
       - name: Read the add-on ID
         id: addon
         env:
@@ -166,7 +171,6 @@ jobs:
           FIREFOX_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          npm ci
           npx wxt submit --firefox-channel listed \
             --firefox-zip "release/MinTube-firefox-$VERSION.zip" \
             --firefox-sources-zip "release/MinTube-sources-$VERSION.zip"
