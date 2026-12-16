@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { defineConfig } from "wxt";
-import { extensionName } from "./utils/constants.js";
+import { extensionName } from "./utils/constants";
 
 // Docs: https://wxt.dev/guide/essentials/config/manifest
 export default defineConfig({

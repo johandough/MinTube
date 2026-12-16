@@ -1,21 +1,22 @@
 import { browser } from "wxt/browser";
-import { defaultSettings } from "@/utils/constants";
+import { defaultSettings, type Settings } from "@/utils/constants";
 
 document.addEventListener("DOMContentLoaded", function () {
     // Get toggles
-    const powerToggle = document.getElementById("powerToggle");
-    const hideThumbnailsToggle = document.getElementById("hideThumbnails");
-    const grayscaleImagesToggle = document.getElementById("grayscaleImages");
+    const powerToggle = document.getElementById("powerToggle") as HTMLInputElement;
+    const hideThumbnailsToggle = document.getElementById("hideThumbnails") as HTMLInputElement;
+    const grayscaleImagesToggle = document.getElementById("grayscaleImages") as HTMLInputElement;
     const hideNonVidShelvesToggle =
-        document.getElementById("hideNonVidShelves");
-    const hideRelatedVidsToggle = document.getElementById("hideRelatedVids");
-    const hideHomePageToggle = document.getElementById("hideHomePage");
-    const resetDefaultsBtn = document.getElementById("resetDefaultsBtn");
+        document.getElementById("hideNonVidShelves") as HTMLInputElement;
+    const hideRelatedVidsToggle = document.getElementById("hideRelatedVids") as HTMLInputElement;
+    const hideHomePageToggle = document.getElementById("hideHomePage") as HTMLInputElement;
+    const resetDefaultsBtn = document.getElementById("resetDefaultsBtn") as HTMLButtonElement;
 
     // Load settings from browser storage
     browser.storage.sync
         .get(defaultSettings)
-        .then((items) => {
+        .then((stored) => {
+            const items = stored as Settings;
             // Update displayed toggles to reflect loaded settings
             powerToggle.checked = items.enableExtension;
 
@@ -46,7 +47,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     .query({ url: "*://*.youtube.com/*" })
                     .then((tabs) => {
                         tabs.forEach((tab) => {
-                            browser.tabs.sendMessage(tab.id, {
+                            browser.tabs.sendMessage(tab.id!, {
                                 command: "updateSettings",
                                 settings: newSettings,
                             }).catch(() => {
@@ -81,7 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .then((tabs) => {
                 // Send message to all YouTube tabs
                 tabs.forEach((tab) => {
-                    browser.tabs.sendMessage(tab.id, {
+                    browser.tabs.sendMessage(tab.id!, {
                         command: "resetSettings",
                     }).catch(() => {
                         // Ignore errors (e.g., tab not ready, content script not loaded)
@@ -90,7 +91,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 // Reload settings from storage to reflect defaults in the UI
                 return browser.storage.sync.get(defaultSettings);
             })
-            .then((items) => {
+            .then((stored) => {
+                const items = stored as Settings;
                 powerToggle.checked = items.enableExtension;
 
                 hideThumbnailsToggle.checked = items.hideThumbnails;
