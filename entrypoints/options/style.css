@@ -1,0 +1,50 @@
+/* Matches the popup: Arial, light gray dividers, red accents. */
+body {
+    margin: 0;
+    padding: 24px;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+    color: #222;
+    background: #fff;
+}
+
+main {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.titleBar {
+    margin: 0 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid #e0e0e0;
+}
+
+h2 {
+    margin: 28px 0 12px;
+}
+
+dt {
+    font-weight: bold;
+}
+
+dd {
+    margin: 2px 0 12px;
+}
+
+.note {
+    color: #555;
+}
+
+#changelog h3 {
+    margin: 16px 0 4px;
+}
+
+#changelog a {
+    color: #cc0000;
+}
+
+#changelog code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: #f2f2f2;
+}

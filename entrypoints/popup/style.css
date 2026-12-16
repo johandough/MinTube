@@ -145,3 +145,25 @@ input:checked + .slider:before {
     height: 24px;
     width: 24px;
 }
+
+/* Footer: Reset on the left, About (info) icon on the right */
+.action-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-button {
+    display: flex;
+    padding: 2px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #606060;
+    cursor: pointer;
+}
+
+.info-button:hover,
+.info-button:focus-visible {
+    color: #cc0000;
+}
