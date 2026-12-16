@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { defineConfig } from "wxt";
+import { extensionName } from "./utils/constants.js";
 
 // Docs: https://wxt.dev/guide/essentials/config/manifest
 export default defineConfig({
@@ -19,7 +20,7 @@ export default defineConfig({
     manifestVersion: 3,
 
     manifest: ({ browser }) => ({
-        name: "MinTube",
+        name: extensionName,
         description:
             "Make youtube less distracting by hiding and modifying various elements such as thumbnails, shorts, recommendations etc.",
         icons: {
@@ -34,6 +35,8 @@ export default defineConfig({
         ...(browser === "firefox" && {
             browser_specific_settings: {
                 gecko: {
+                    // No personal data collected; required by AMO and must stay in every later version.
+                    data_collection_permissions: { required: ["none"] },
                     id: "{4a8e4a26-171e-438f-90ef-d3f3f4b652b4}",
                     strict_min_version: "109.0",
                 },
