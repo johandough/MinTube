@@ -2,13 +2,13 @@ name: Claude Code Review
 
 # One automatic review-and-fix round per PR, then hand-off to a human.
 #   1. review: one review pass at high effort. Comments only, read-only checkout.
-#   2. fix (auto-review only): the writer fixes the findings it agrees with in one push,
+#   2. fix (review-and-fix only): the writer fixes the findings it agrees with in one push,
 #      replies on each review comment, then the PR gets the `ready-for-human-review`
 #      label. Pushes don't trigger another review.
 # Labels decide what runs (drafts are skipped):
-#   `auto-review`: review + one fix round. The daily run and the claude-label Action add it
-#                  when they open a PR. Remove and re-add it to run another round.
-#   `review`:      review only, for any PR.
+#   `review-and-fix`: review + one fix round. The daily run and the claude-label Action add it
+#                     when they open a PR. Remove and re-add it to run another round.
+#   `review-only`:    review only, for any PR.
 # Labels must be added with a user or GitHub App token; GitHub does not start workflows
 # for labels added with an Actions GITHUB_TOKEN.
 on:
@@ -23,8 +23,8 @@ jobs:
   review:
     if: |
       github.event.pull_request.draft == false &&
-      ((github.event.action == 'labeled' && contains(fromJSON('["auto-review","review"]'), github.event.label.name)) ||
-       (github.event.action == 'ready_for_review' && contains(github.event.pull_request.labels.*.name, 'auto-review')))
+      ((github.event.action == 'labeled' && contains(fromJSON('["review-and-fix","review-only"]'), github.event.label.name)) ||
+       (github.event.action == 'ready_for_review' && contains(github.event.pull_request.labels.*.name, 'review-and-fix')))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -78,9 +78,9 @@ jobs:
 
   fix:
     needs: review
-    # Only for auto-review runs (not the review-only `review` label).
+    # Only for review-and-fix runs (not the `review-only` label).
     if: |
-      (github.event.action == 'labeled' && github.event.label.name == 'auto-review') ||
+      (github.event.action == 'labeled' && github.event.label.name == 'review-and-fix') ||
       github.event.action == 'ready_for_review'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -138,4 +138,4 @@ jobs:
             -f description="Claude review + fix round done; waiting on a human" >/dev/null 2>&1 || true
           gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=ready-for-human-review" >/dev/null
           # Clear the manual re-run label so it can be added again later.
-          gh api -X DELETE "repos/$REPO/issues/$PR/labels/review" >/dev/null 2>&1 || true
+          gh api -X DELETE "repos/$REPO/issues/$PR/labels/review-only" >/dev/null 2>&1 || true
