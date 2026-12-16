@@ -36,6 +36,7 @@ npm run package:all     # dist/chrome.zip, dist/firefox.zip and dist/sources.zip
 
 | Selector                                                     | Description                                 |
 | ------------------------------------------------------------ | ------------------------------------------- |
+| `ytd-rich-section-renderer:has(mini-game-card-view-model)`   | Home page sections holding Playables game cards |
 | `ytd-rich-section-renderer:has(a[href*="/playables"])`       | Home page sections linking to Playables     |
 | `a.yt-simple-endpoint[title="Playables"]`                    | Playables link in the sidebar navigation    |
 

@@ -47,6 +47,7 @@ export const shortsSelectors = [
     'a.yt-simple-endpoint[title="Shorts"]',
 ];
 export const playablesSelectors = [
+    'ytd-rich-section-renderer:has(mini-game-card-view-model)',
     'ytd-rich-section-renderer:has(a[href*="/playables"])',
     'a.yt-simple-endpoint[title="Playables"]',
 ];
