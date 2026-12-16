@@ -3,7 +3,8 @@ export type Settings = {
 
     hideThumbnails: boolean;
     grayscaleImages: boolean;
-    hideNonVidShelves: boolean;
+    hideShorts: boolean;
+    hidePlayables: boolean;
     hideRelatedVids: boolean;
     hideHomePage: boolean;
 };
@@ -19,7 +20,8 @@ export const defaultSettings: Settings = {
 
     hideThumbnails: false,
     grayscaleImages: false,
-    hideNonVidShelves: true,
+    hideShorts: true,
+    hidePlayables: true,
     hideRelatedVids: false,
     hideHomePage: false,
 };
@@ -36,10 +38,15 @@ export const thumbnailSelectors = [
     ".yt-lockup-view-model__content-image",
     "yt-touch-feedback-shape"
 ];
-export const nonVidShelfSelectors = [
-    "ytd-rich-section-renderer",
+export const shortsSelectors = [
     "ytd-reel-shelf-renderer",
+    "ytd-rich-section-renderer:has(ytd-reel-shelf-renderer)",
+    "ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model)",
     'a.yt-simple-endpoint[title="Shorts"]',
+];
+export const playablesSelectors = [
+    'ytd-rich-section-renderer:has(a[href*="/playables"])',
+    'a.yt-simple-endpoint[title="Playables"]',
 ];
 export const relatedVidsSelectors = [
     "#related",
