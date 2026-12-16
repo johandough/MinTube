@@ -1,5 +1,20 @@
+export type Settings = {
+    enableExtension: boolean;
+
+    hideThumbnails: boolean;
+    grayscaleImages: boolean;
+    hideNonVidShelves: boolean;
+    hideRelatedVids: boolean;
+    hideHomePage: boolean;
+};
+
+// Messages the popup sends to the content script
+export type Message =
+    | { command: "updateSettings"; settings: Settings }
+    | { command: "resetSettings" };
+
 // Define default settings once
-export const defaultSettings = {
+export const defaultSettings: Settings = {
     enableExtension: true,
 
     hideThumbnails: false,

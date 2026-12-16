@@ -13,6 +13,7 @@
     "package:firefox": "wxt zip -b firefox",
     "package:all": "npm run package:chrome && npm run package:firefox",
     "clean": "rm -rf dist .wxt",
+    "compile": "tsc --noEmit",
     "postinstall": "wxt prepare"
   },
   "keywords": [
@@ -24,6 +25,7 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "typescript": "5.9.3",
     "web-ext": "10.10.0",
     "wxt": "0.21.5"
   }

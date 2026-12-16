@@ -37,6 +37,9 @@ jobs:
           npm ci
           npm run build:all
 
+      - name: Type check
+        run: npm run compile
+
       - name: Lint Firefox build (web-ext lint)
         run: npx --yes web-ext@10.10.0 lint --source-dir dist/firefox
 

@@ -4,8 +4,10 @@ import {
     defaultSettings,
     extensionName,
     homePageSelectors,
+    type Message,
     nonVidShelfSelectors,
     relatedVidsSelectors,
+    type Settings,
     stylesheetID,
     thumbnailSelectors,
 } from "@/utils/constants";
@@ -26,7 +28,8 @@ function main() {
     function loadSettings() {
         browser.storage.sync
             .get(defaultSettings)
-            .then((items) => {
+            .then((stored) => {
+                const items = stored as Settings;
                 // Update displayed toggles to reflect loaded settings
                 settings.enableExtension = items.enableExtension;
 
@@ -47,10 +50,10 @@ function main() {
     /* -------------------------- Selector and Styling section -------------------------- */
     /**
      * Get the stylesheet to be used or create it if it does not exist
-     * @returns {Element} The stylesheet element used by the extension
+     * @returns {HTMLStyleElement} The stylesheet element used by the extension
      */
-    function getOrCreateStylesheet() {
-        let stylesheetElement;
+    function getOrCreateStylesheet(): HTMLStyleElement {
+        let stylesheetElement: HTMLStyleElement;
         if (!document.getElementById(stylesheetID)) {
             // If stylesheet does not exist create one and append it
             stylesheetElement = document.createElement("style");
@@ -58,7 +61,7 @@ function main() {
             document.head.appendChild(stylesheetElement);
         } else {
             // Else retrieve it
-            stylesheetElement = document.getElementById(stylesheetID);
+            stylesheetElement = document.getElementById(stylesheetID) as HTMLStyleElement;
         }
         return stylesheetElement;
     }
@@ -67,8 +70,8 @@ function main() {
      * Build a collection of selectors for elements user wants to hide
      * @returns {string[]} A string of selectors
      */
-    function buildListOfSelectors() {
-        let listOfSelectors = [];
+    function buildListOfSelectors(): string[] {
+        let listOfSelectors: string[] = [];
         if (settings.hideThumbnails)
             listOfSelectors.push.apply(listOfSelectors, thumbnailSelectors);
         if (settings.hideNonVidShelves)
@@ -85,7 +88,7 @@ function main() {
      * @param {String[]} listOfSelectors Selectors for DOM elements to set
      * @param {String[]} displayValue CSS display value to set matching elements to
      */
-    function setDisplayOfElements(listOfSelectors, displayValue) {
+    function setDisplayOfElements(listOfSelectors: string[], displayValue: string) {
         let stylesheetContent = "";
         stylesheetContent += listOfSelectors.join(", ");
         stylesheetContent += ` { display: ${displayValue} !important }`;
@@ -141,7 +144,7 @@ function main() {
     });
 
     // Listen for messages from popup
-    browser.runtime.onMessage.addListener((message) => {
+    browser.runtime.onMessage.addListener((message: Message) => {
         if (message.command === "updateSettings") {
             settings = message.settings;
             updateStyles();
