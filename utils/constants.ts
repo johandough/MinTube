@@ -56,6 +56,8 @@ export const relatedVidsSelectors = [
     ".ytp-ce-element",
     "div.videowall-endscreen",
     "div.ytp-endscreen-content",
+    // Autoplay "Up next" countdown at the end of a video (inspected live 2026-12-16)
+    ".ytp-autonav-endscreen-countdown-overlay",
 ];
 export const homePageSelectors = [
     'ytd-browse[page-subtype="home"]',
