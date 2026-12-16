@@ -124,7 +124,7 @@ function main() {
     const stylesheet = getOrCreateStylesheet();
 
     // Load and use settings
-    migrateSettings().finally(loadSettings);
+    migrateSettings().catch(() => {}).then(loadSettings);
     updateStyles();
 
     // Listen for storage changes (so tabs update when settings change from other tabs/popups)
