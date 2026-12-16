@@ -91,7 +91,8 @@ jobs:
           CHROME_SERVICE_ACCOUNT_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_KEY }}
           CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
           CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
-        run: node .github/scripts/chrome-publish.js "release/MinTube-chrome-${{ needs.build.outputs.version }}.zip"
+          VERSION: ${{ needs.build.outputs.version }}
+        run: node .github/scripts/chrome-publish.js "release/MinTube-chrome-$VERSION.zip" "$VERSION"
 
   firefox:
     needs: build

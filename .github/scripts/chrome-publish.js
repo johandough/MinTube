@@ -5,7 +5,11 @@
 //       https://developer.chrome.com/docs/webstore/service-accounts
 //
 // Env: CHROME_SERVICE_ACCOUNT_KEY (JSON key), CHROME_PUBLISHER_ID, CHROME_EXTENSION_ID
-// Usage: node chrome-publish.js <path-to-zip>
+// Usage: node chrome-publish.js <path-to-zip> <version>
+//
+// Safe to re-run: if this version is already submitted or published it does nothing, and if the
+// store refuses the upload because this version was already uploaded, it goes on to submit it.
+// Network errors, 429s and 5xx responses are retried.
 
 const crypto = require('crypto');
 const fs = require('fs');
@@ -17,6 +21,34 @@ function requireEnv(name) {
   const value = process.env[name];
   if (!value) throw new Error(`Missing environment variable ${name}`);
   return value;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// fetch with retries for network errors, 429 and 5xx. Bodies here are Buffers, so they can be resent.
+async function fetchWithRetry(url, options, attempts = 4) {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetch(url, options);
+      if ((res.status === 429 || res.status >= 500) && i < attempts) {
+        console.log(`${options.method} ${url} returned ${res.status}; retrying (${i}/${attempts - 1})...`);
+      } else {
+        return res;
+      }
+    } catch (err) {
+      if (i >= attempts) throw err;
+      console.log(`${options.method} ${url} failed (${err.message}); retrying (${i}/${attempts - 1})...`);
+    }
+    await sleep(5000 * 2 ** (i - 1));
+  }
+}
+
+class ApiError extends Error {
+  constructor(message, status, text) {
+    super(message);
+    this.status = status;
+    this.text = text;
+  }
 }
 
 async function getAccessToken(key) {
@@ -31,7 +63,7 @@ async function getAccessToken(key) {
   })}`;
   const signature = crypto.sign('RSA-SHA256', Buffer.from(unsigned), key.private_key).toString('base64url');
 
-  const res = await fetch(key.token_uri || 'https://oauth2.googleapis.com/token', {
+  const res = await fetchWithRetry(key.token_uri || 'https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -45,7 +77,7 @@ async function getAccessToken(key) {
 }
 
 async function call(token, method, url, body) {
-  const res = await fetch(url, {
+  const res = await fetchWithRetry(url, {
     method,
     headers: { Authorization: `Bearer ${token}` },
     body,
@@ -58,30 +90,60 @@ async function call(token, method, url, body) {
   } catch {
     json = { raw: text };
   }
-  if (!res.ok) throw new Error(`${method} ${url} failed (${res.status}): ${text}`);
+  if (!res.ok) throw new ApiError(`${method} ${url} failed (${res.status}): ${text}`, res.status, text);
   return json;
 }
 
+// True if `revision` (an ItemRevisionStatus) holds `version` in a state that needs no new submission.
+function holdsVersion(revision, version) {
+  if (!revision || ['REJECTED', 'CANCELLED'].includes(revision.state)) return false;
+  return (revision.distributionChannels || []).some((c) => c.crxVersion === version);
+}
+
 async function main() {
-  const zipPath = process.argv[2];
+  const [zipPath, version] = process.argv.slice(2);
   if (!zipPath || !fs.existsSync(zipPath)) throw new Error(`Zip not found: ${zipPath}`);
+  if (!version) throw new Error('Missing version argument');
 
   const key = JSON.parse(requireEnv('CHROME_SERVICE_ACCOUNT_KEY'));
   const item = `publishers/${requireEnv('CHROME_PUBLISHER_ID')}/items/${requireEnv('CHROME_EXTENSION_ID')}`;
   const token = await getAccessToken(key);
 
-  console.log(`Uploading ${zipPath}...`);
-  const upload = await call(token, 'POST', `${API}/upload/v2/${item}:upload`, fs.readFileSync(zipPath));
-  console.log(JSON.stringify(upload));
-
-  let state = upload.uploadState;
-  for (let i = 0; state === 'IN_PROGRESS' && i < 30; i++) {
-    await new Promise((r) => setTimeout(r, 10000));
-    const status = await call(token, 'GET', `${API}/v2/${item}:fetchStatus`);
-    state = status.lastAsyncUploadState;
-    console.log(`Upload state: ${state}`);
+  // A previous run may have got this far already (e.g. the job failed after submitting).
+  const before = await call(token, 'GET', `${API}/v2/${item}:fetchStatus`);
+  for (const [label, revision] of [
+    ['published', before.publishedItemRevisionStatus],
+    ['submitted', before.submittedItemRevisionStatus],
+  ]) {
+    if (holdsVersion(revision, version)) {
+      console.log(`Version ${version} is already ${label} (state: ${revision.state}); nothing to do.`);
+      return;
+    }
   }
-  if (state !== 'SUCCEEDED') throw new Error(`Upload did not succeed (state: ${state})`);
+
+  console.log(`Uploading ${zipPath}...`);
+  let upload;
+  try {
+    upload = await call(token, 'POST', `${API}/upload/v2/${item}:upload`, fs.readFileSync(zipPath));
+  } catch (err) {
+    // The store refuses a version that isn't higher than the last upload. Because this version
+    // wasn't found as submitted or published above, that means a previous run uploaded it but
+    // didn't submit it, so the draft already holds it: go on and submit.
+    if (!(err instanceof ApiError && err.status === 400 && /version/i.test(err.text))) throw err;
+    console.log(`Upload refused as a repeat version, so the draft should already hold ${version}: ${err.text}`);
+  }
+
+  if (upload) {
+    console.log(JSON.stringify(upload));
+    let state = upload.uploadState;
+    for (let i = 0; state === 'IN_PROGRESS' && i < 30; i++) {
+      await sleep(10000);
+      const status = await call(token, 'GET', `${API}/v2/${item}:fetchStatus`);
+      state = status.lastAsyncUploadState;
+      console.log(`Upload state: ${state}`);
+    }
+    if (state !== 'SUCCEEDED') throw new Error(`Upload did not succeed (state: ${state})`);
+  }
 
   console.log('Submitting for review...');
   const publish = await call(token, 'POST', `${API}/v2/${item}:publish`);
