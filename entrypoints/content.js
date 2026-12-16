@@ -1,4 +1,21 @@
-(() => {
+import { browser } from "wxt/browser";
+import { defineContentScript } from "wxt/utils/define-content-script";
+import {
+    defaultSettings,
+    extensionName,
+    homePageSelectors,
+    nonVidShelfSelectors,
+    relatedVidsSelectors,
+    stylesheetID,
+    thumbnailSelectors,
+} from "@/utils/constants";
+
+export default defineContentScript({
+    matches: ["*://*.youtube.com/*"],
+    main,
+});
+
+function main() {
     /* -------------------------- Settings section -------------------------- */
     // Create settings variable (with defaults)
     let settings = { ...defaultSettings };
@@ -140,4 +157,4 @@
                 });
         }
     });
-})();
+}

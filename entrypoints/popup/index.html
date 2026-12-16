@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>MinTube Pop-Up</title>
-        <link rel="stylesheet" href="popup.css" />
+        <title>MinTube</title>
+        <link rel="stylesheet" href="./style.css" />
     </head>
     <body>
         <div class="container">
@@ -13,7 +13,7 @@
                     <span class="power-button">
                         <img
                             class="power-button-icon"
-                            src="../../assets/icons/power-button.svg"
+                            src="/assets/icons/power-button.svg"
                         />
                     </span>
                 </label>
@@ -57,8 +57,6 @@
                 <button id="resetDefaultsBtn" type="button">Reset to Defaults</button>
             </div>
         </div>
-        <script src="../vendor/browser-polyfill.js"></script>
-        <script src="../content/constants.js"></script>
-        <script src="popup.js"></script>
+        <script type="module" src="./main.js"></script>
     </body>
 </html>
