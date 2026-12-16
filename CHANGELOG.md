@@ -1,3 +1,22 @@
+[V2.2] - 2026-12-16
+
+This release gives **Shorts and Playables their own toggles**, hides **more distractions** (Shorts in search results and the autoplay "Up next" card), and moves the build to **WXT and TypeScript** with automated store publishing.
+
+### Added
+
+* **Hide Playables Toggle:** Playables (YouTube's mini-games) now have their own switch, separate from Shorts. Both are on by default.
+* **Shorts in Search Results:** "Hide Shorts" now also hides the Shorts shelves that appear in search results.
+* **Autoplay "Up next" Card:** "Hide Suggested Videos" now also hides the "Up next" countdown that appears when a video ends.
+* **Option Descriptions:** The README now explains in plain words what each option hides.
+* **Firefox Data Collection Declaration:** The Firefox manifest now declares that MinTube collects no data, as Firefox Add-ons requires.
+
+### Changed
+
+* **Shorts and Playables Split:** The old combined shelves setting was replaced by "Hide Shorts" and "Hide Playables". Your saved choice carries over to both.
+* **Minimum Browser Versions:** Firefox 121 or later (was 109) and Chrome 105 or later, needed for the CSS used to find Shorts and Playables shelves.
+* **Build and Code:** The extension is now built with [WXT](https://wxt.dev) and written in TypeScript. Releases are published to Firefox Add-ons and the Chrome Web Store automatically. No change to how the extension behaves.
+* **Version Number:** Updated the project version to `V2.2`.
+
 [V2.1] - 2025-11-04
 
 This release focuses heavily on improving **cross-tab synchronization** of user settings, adding **better customization options**, and updating underlying code structure to make cross-browser development easy.

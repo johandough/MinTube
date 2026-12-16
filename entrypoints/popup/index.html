@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>MinTube Pop-Up</title>
-        <link rel="stylesheet" href="popup.css" />
+        <title>MinTube</title>
+        <link rel="stylesheet" href="./style.css" />
     </head>
     <body>
         <div class="container">
@@ -13,7 +13,7 @@
                     <span class="power-button">
                         <img
                             class="power-button-icon"
-                            src="../../assets/icons/power-button.svg"
+                            src="/assets/icons/power-button.svg"
                         />
                     </span>
                 </label>
@@ -34,10 +34,17 @@
             </div>
             <div class="toggle-row">
                 <label class="switch">
-                    <input type="checkbox" id="hideNonVidShelves" checked />
+                    <input type="checkbox" id="hideShorts" checked />
                     <span class="slider round"></span>
                 </label>
-                <label for="hideNonVidShelves">Hide Shorts</label>
+                <label for="hideShorts">Hide Shorts</label>
+            </div>
+            <div class="toggle-row">
+                <label class="switch">
+                    <input type="checkbox" id="hidePlayables" checked />
+                    <span class="slider round"></span>
+                </label>
+                <label for="hidePlayables">Hide Playables</label>
             </div>
             <div class="toggle-row">
                 <label class="switch">
@@ -57,8 +64,6 @@
                 <button id="resetDefaultsBtn" type="button">Reset to Defaults</button>
             </div>
         </div>
-        <script src="../vendor/browser-polyfill.js"></script>
-        <script src="../content/constants.js"></script>
-        <script src="popup.js"></script>
+        <script type="module" src="./main.ts"></script>
     </body>
 </html>

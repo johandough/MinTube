@@ -1,0 +1,77 @@
+name: Validate manifests
+
+# Builds both extensions on every PR and checks the generated manifests:
+# - Firefox: `web-ext lint`, which runs Mozilla's addons-linter (the checks AMO runs on upload).
+#   Fails on errors only; warnings are shown in the log.
+# - Chrome: Google has no official linter, so the manifest is checked against SchemaStore's
+#   community JSON schema. This catches structural mistakes, not store policy problems.
+#   On PRs into main (releases), it also fails if SchemaStore has changed the schema since the
+#   pinned commit, so the pin gets bumped at release time.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # SchemaStore commit the Chrome schema is pinned to. Release PRs fail when it's out of date.
+  SCHEMASTORE_SHA: 85c163f78181ed3b6c18c33d2840025073260b1f
+
+jobs:
+  validate:
+    name: Validate manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build
+        run: |
+          npm ci
+          npm run build:all
+
+      - name: Type check
+        run: npm run compile
+
+      - name: Lint Firefox build (web-ext lint)
+        run: npx --yes web-ext@10.10.0 lint --source-dir dist/firefox
+
+      - name: Check Chrome manifest against JSON schema
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/chrome-manifest.schema.json" \
+            "https://raw.githubusercontent.com/SchemaStore/schemastore/$SCHEMASTORE_SHA/src/schemas/json/chrome-manifest.json"
+          # The schema only allows an object for MV3 action.default_icon, but Chrome also accepts a
+          # single path string: https://developer.chrome.com/docs/extensions/reference/api/action
+          node -e '
+            const fs = require("fs"), p = process.argv[1], s = JSON.parse(fs.readFileSync(p));
+            const icon = s.definitions.action_v3.properties.default_icon;
+            s.definitions.action_v3.properties.default_icon = { anyOf: [{ type: "string" }, icon] };
+            fs.writeFileSync(p, JSON.stringify(s));
+          ' "$RUNNER_TEMP/chrome-manifest.schema.json"
+          # --strict=false: the schema uses custom formats (match-pattern etc.) that ajv skips.
+          status=0
+          out=$(npx --yes ajv-cli@5.0.0 validate --spec=draft7 --strict=false \
+            -s "$RUNNER_TEMP/chrome-manifest.schema.json" -d dist/chrome/manifest.json 2>&1) || status=$?
+          echo "$out" | grep -v '^unknown format' || true
+          exit $status
+
+      - name: Check the Chrome schema pin is current (release PRs only)
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          url=https://raw.githubusercontent.com/SchemaStore/schemastore
+          file=src/schemas/json/chrome-manifest.json
+          latest=$(git ls-remote https://github.com/SchemaStore/schemastore refs/heads/master | cut -f1)
+          curl -fsSL -o "$RUNNER_TEMP/pinned.json" "$url/$SCHEMASTORE_SHA/$file"
+          curl -fsSL -o "$RUNNER_TEMP/latest.json" "$url/$latest/$file"
+          if ! cmp -s "$RUNNER_TEMP/pinned.json" "$RUNNER_TEMP/latest.json"; then
+            echo "::error::SchemaStore's Chrome manifest schema changed since the pinned commit. Set SCHEMASTORE_SHA in .github/workflows/validate-manifests.yml to $latest. Changes: https://github.com/SchemaStore/schemastore/commits/master/$file"
+            exit 1
+          fi
+          echo "Pinned schema matches SchemaStore's latest ($latest)."
