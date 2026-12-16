@@ -7,17 +7,21 @@ Day-to-day PRs target the long-lived `next` branch, including the ones the PR fa
 1. On `next`, bump `version` in `package.json` (if it isn't bumped already).
 2. Open a PR from `next` into `main`. The **Version bumped** check requires the bump (PRs that
    only touch `.github/` are exempt).
-3. Merge. The workflow builds both zips, submits them to the Chrome Web Store and Firefox Add-ons,
-   then tags `vX.Y.Z` and creates a GitHub Release with the zips attached.
+3. Merge. The workflow builds the zips with WXT (`npm run package:all`), submits them to the
+   Chrome Web Store and Firefox Add-ons with [`wxt submit`](https://wxt.dev/guide/essentials/publishing.html),
+   then tags `vX.Y.Z` and creates a GitHub Release with the zips attached. Firefox also gets
+   `MinTube-sources-X.Y.Z.zip`, because AMO requires the source of bundled code.
 4. Both stores review submissions, so the new version goes live after review, not instantly.
 5. Keep `next` going: merge `main` back into it if anything landed on `main` directly.
 
 If the tag for the current version already exists, the workflow does nothing. If one store fails,
 re-run the failed jobs from the Actions run; the release job runs once both stores succeed. Re-runs
-are safe: each store job skips a version that store already has.
+are safe: each store job checks the store first (`.github/scripts/chrome-version-exists.js`,
+`amo-version-exists.js`) and skips a version that store already has.
 
 To test without publishing: Actions → Publish → Run workflow (leave **dry_run** checked). The zips
-are attached to the run as an artifact.
+are attached to the run as an artifact. The dry run builds only; to check the store logins, run
+`npx wxt submit --dry-run` locally with the same values set as the environment variables below.
 
 ## One-time setup
 
@@ -30,6 +34,10 @@ Add these as repository secrets (Settings → Secrets and variables → Actions)
 | `CHROME_EXTENSION_ID` | The 32-character item ID (Developer Dashboard → item → Package) |
 | `AMO_JWT_ISSUER` | AMO API key ("JWT issuer", looks like `user:12345:67`) |
 | `AMO_JWT_SECRET` | AMO API secret ("JWT secret") |
+
+The workflow passes these to `wxt submit` under its own names: the JSON key is split into
+`CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` and `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` (with
+`CHROME_API_VERSION=v2`), and the AMO values become `FIREFOX_JWT_ISSUER` and `FIREFOX_JWT_SECRET`.
 
 ### Chrome Web Store (service account)
 

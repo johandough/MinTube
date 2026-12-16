@@ -4,6 +4,8 @@ name: Publish
 # Firefox Add-ons (both submit for review), then tags it and creates a GitHub Release with the zips.
 # Skips when the tag for that version already exists (e.g. merges that only changed .github/).
 # Run it manually with dry_run (the default) to build the zips without publishing.
+# Both stores are submitted with `wxt submit` (https://wxt.dev/guide/essentials/publishing.html),
+# each behind a check that skips a version the store already has, so re-runs are safe.
 #
 # Secrets: CHROME_SERVICE_ACCOUNT_KEY, CHROME_PUBLISHER_ID, CHROME_EXTENSION_ID,
 #          AMO_JWT_ISSUER, AMO_JWT_SECRET. Setup steps: .github/RELEASING.md
@@ -83,17 +85,45 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - uses: actions/download-artifact@v4
         with:
           name: zips
           path: release
-      - name: Upload and submit to Chrome Web Store
+      # Installed in a step without secrets, so package install scripts can't read them.
+      - name: Install dependencies
+        run: npm ci
+
+      # Makes re-runs safe: the store rejects a version it already has, so skip if it's there.
+      # wxt submit has no such check of its own.
+      - name: Check whether the Chrome Web Store already has this version
+        id: cws
         env:
           CHROME_SERVICE_ACCOUNT_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_KEY }}
           CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
           CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
           VERSION: ${{ needs.build.outputs.version }}
-        run: node .github/scripts/chrome-publish.js "release/MinTube-chrome-$VERSION.zip" "$VERSION"
+        run: node .github/scripts/chrome-version-exists.js "$VERSION"
+
+      # Uploads the zip and submits it for review with the Chrome Web Store API v2, signing in with
+      # the service account. Docs: https://wxt.dev/guide/essentials/publishing.html
+      - name: Submit to Chrome Web Store
+        if: steps.cws.outputs.exists == 'false'
+        env:
+          CHROME_SERVICE_ACCOUNT_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_KEY }}
+          CHROME_API_VERSION: v2
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL=$(jq -r .client_email <<< "$CHROME_SERVICE_ACCOUNT_KEY")
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY=$(jq -r .private_key <<< "$CHROME_SERVICE_ACCOUNT_KEY")
+          export CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL CHROME_SERVICE_ACCOUNT_PRIVATE_KEY
+          npx wxt submit --chrome-zip "release/MinTube-chrome-$VERSION.zip" && exit 0
+          # A previous run may have uploaded this version but failed before submitting it; the store
+          # then refuses the repeat upload. Submit the draft instead (fails if it isn't this version).
+          echo "wxt submit failed; trying to submit an already-uploaded draft of $VERSION."
+          node .github/scripts/chrome-version-exists.js "$VERSION" --submit-draft
 
   firefox:
     needs: build
@@ -109,6 +139,9 @@ jobs:
         with:
           name: zips
           path: release
+      # Installed in a step without secrets, so package install scripts can't read them.
+      - name: Install dependencies
+        run: npm ci
       - name: Read the add-on ID
         id: addon
         env:
@@ -138,7 +171,6 @@ jobs:
           FIREFOX_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          npm ci
           npx wxt submit --firefox-channel listed \
             --firefox-zip "release/MinTube-firefox-$VERSION.zip" \
             --firefox-sources-zip "release/MinTube-sources-$VERSION.zip"

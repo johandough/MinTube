@@ -1,14 +1,19 @@
 #!/usr/bin/env node
-// Uploads a zip to the Chrome Web Store (API v2) and submits it for review.
+// Checks whether the Chrome Web Store already has a version submitted or published, so a re-run
+// of the publish workflow can skip `wxt submit` instead of failing on a duplicate version.
+// Writes exists=true|false to $GITHUB_OUTPUT.
+//
+// With --submit-draft, it instead submits the item's current draft for review, then fails unless
+// the submitted revision holds <version>. The workflow uses this when `wxt submit` fails, to cover
+// a previous run that uploaded this version but failed before submitting it: the store then
+// refuses the repeat upload, but the draft already holds the version.
 // Auth: a service account linked in the Developer Dashboard (Account section).
 // Docs: https://developer.chrome.com/docs/webstore/using-api
 //       https://developer.chrome.com/docs/webstore/service-accounts
 //
 // Env: CHROME_SERVICE_ACCOUNT_KEY (JSON key), CHROME_PUBLISHER_ID, CHROME_EXTENSION_ID
-// Usage: node chrome-publish.js <path-to-zip> <version>
+// Usage: node chrome-version-exists.js <version> [--submit-draft]
 //
-// Safe to re-run: if this version is already submitted or published it does nothing, and if the
-// store refuses the upload because this version was already uploaded, it goes on to submit it.
 // Network errors, 429s and 5xx responses are retried.
 
 const crypto = require('crypto');
@@ -40,14 +45,6 @@ async function fetchWithRetry(url, options, attempts = 4) {
       console.log(`${options.method} ${url} failed (${err.message}); retrying (${i}/${attempts - 1})...`);
     }
     await sleep(5000 * 2 ** (i - 1));
-  }
-}
-
-class ApiError extends Error {
-  constructor(message, status, text) {
-    super(message);
-    this.status = status;
-    this.text = text;
   }
 }
 
@@ -90,7 +87,7 @@ async function call(token, method, url, body) {
   } catch {
     json = { raw: text };
   }
-  if (!res.ok) throw new ApiError(`${method} ${url} failed (${res.status}): ${text}`, res.status, text);
+  if (!res.ok) throw new Error(`${method} ${url} failed (${res.status}): ${text}`);
   return json;
 }
 
@@ -101,57 +98,38 @@ function holdsVersion(revision, version) {
 }
 
 async function main() {
-  const [zipPath, version] = process.argv.slice(2);
-  if (!zipPath || !fs.existsSync(zipPath)) throw new Error(`Zip not found: ${zipPath}`);
+  const [version, mode] = process.argv.slice(2);
   if (!version) throw new Error('Missing version argument');
 
   const key = JSON.parse(requireEnv('CHROME_SERVICE_ACCOUNT_KEY'));
   const item = `publishers/${requireEnv('CHROME_PUBLISHER_ID')}/items/${requireEnv('CHROME_EXTENSION_ID')}`;
   const token = await getAccessToken(key);
 
-  // A previous run may have got this far already (e.g. the job failed after submitting).
-  const before = await call(token, 'GET', `${API}/v2/${item}:fetchStatus`);
+  if (mode === '--submit-draft') {
+    console.log('Submitting the current draft for review...');
+    const publish = await call(token, 'POST', `${API}/v2/${item}:publish`);
+    console.log(JSON.stringify(publish));
+    const after = await call(token, 'GET', `${API}/v2/${item}:fetchStatus`);
+    if (!holdsVersion(after.submittedItemRevisionStatus, version) && !holdsVersion(after.publishedItemRevisionStatus, version)) {
+      throw new Error(`The draft did not hold version ${version}, so it was not this run's upload. See the wxt submit error above.`);
+    }
+    console.log(`Version ${version} submitted from the draft.`);
+    return;
+  }
+
+  const status = await call(token, 'GET', `${API}/v2/${item}:fetchStatus`);
+  let exists = false;
   for (const [label, revision] of [
-    ['published', before.publishedItemRevisionStatus],
-    ['submitted', before.submittedItemRevisionStatus],
+    ['published', status.publishedItemRevisionStatus],
+    ['submitted', status.submittedItemRevisionStatus],
   ]) {
     if (holdsVersion(revision, version)) {
-      console.log(`Version ${version} is already ${label} (state: ${revision.state}); nothing to do.`);
-      return;
+      console.log(`Version ${version} is already ${label} (state: ${revision.state}); skipping submit.`);
+      exists = true;
     }
   }
-
-  console.log(`Uploading ${zipPath}...`);
-  let upload;
-  try {
-    upload = await call(token, 'POST', `${API}/upload/v2/${item}:upload`, fs.readFileSync(zipPath));
-  } catch (err) {
-    // The store refuses a version that isn't higher than the last upload. Because this version
-    // wasn't found as submitted or published above, that means a previous run uploaded it but
-    // didn't submit it, so the draft already holds it: go on and submit.
-    if (!(err instanceof ApiError && err.status === 400 && /version/i.test(err.text))) throw err;
-    console.log(`Upload refused as a repeat version, so the draft should already hold ${version}: ${err.text}`);
-  }
-
-  if (upload) {
-    console.log(JSON.stringify(upload));
-    let state = upload.uploadState;
-    for (let i = 0; state === 'IN_PROGRESS' && i < 30; i++) {
-      await sleep(10000);
-      const status = await call(token, 'GET', `${API}/v2/${item}:fetchStatus`);
-      state = status.lastAsyncUploadState;
-      console.log(`Upload state: ${state}`);
-    }
-    if (state !== 'SUCCEEDED') throw new Error(`Upload did not succeed (state: ${state})`);
-  }
-
-  console.log('Submitting for review...');
-  const publish = await call(token, 'POST', `${API}/v2/${item}:publish`);
-  console.log(JSON.stringify(publish));
-  if (['REJECTED', 'CANCELLED'].includes(publish.state)) {
-    throw new Error(`Publish returned state ${publish.state}`);
-  }
-  console.log(`Chrome Web Store state: ${publish.state}`);
+  if (!exists) console.log(`Version ${version} is not on the Chrome Web Store yet.`);
+  fs.appendFileSync(requireEnv('GITHUB_OUTPUT'), `exists=${exists}\n`);
 }
 
 main().catch((err) => {
