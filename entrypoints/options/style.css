@@ -35,6 +35,11 @@ dd {
     color: #555;
 }
 
+#changelog h2 {
+    margin: 24px 0 4px;
+    font-size: 1.2em;
+}
+
 #changelog h3 {
     margin: 16px 0 4px;
 }

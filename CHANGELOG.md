@@ -1,4 +1,10 @@
-[V2.2] - 2026-12-16
+## [V2.2.1] - 2026-12-16
+
+### Added
+
+* **About Page:** An info icon in the popup now opens an About page with the option descriptions and this changelog.
+
+## [V2.2] - 2026-12-16
 
 This release gives **Shorts and Playables their own toggles**, hides **more distractions** (Shorts in search results and the autoplay "Up next" card), and moves the build to **WXT and TypeScript** with automated store publishing.
 
@@ -17,7 +23,7 @@ This release gives **Shorts and Playables their own toggles**, hides **more dist
 * **Build and Code:** The extension is now built with [WXT](https://wxt.dev) and written in TypeScript. Releases are published to Firefox Add-ons and the Chrome Web Store automatically. No change to how the extension behaves.
 * **Version Number:** Updated the project version to `V2.2`.
 
-[V2.1] - 2025-11-04
+## [V2.1] - 2025-11-04
 
 This release focuses heavily on improving **cross-tab synchronization** of user settings, adding **better customization options**, and updating underlying code structure to make cross-browser development easy.
 
