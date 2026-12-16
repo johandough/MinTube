@@ -9,7 +9,8 @@ Merging to `main` publishes automatically (`.github/workflows/publish.yml`):
 3. Both stores review submissions, so the new version goes live after review, not instantly.
 
 If the tag for the current version already exists, the workflow does nothing. If one store fails,
-re-run only the failed jobs from the Actions run; the release job runs once both stores succeed.
+re-run the failed jobs from the Actions run; the release job runs once both stores succeed. Re-runs
+are safe: each store job skips a version that store already has.
 
 To test without publishing: Actions → Publish → Run workflow (leave **dry_run** checked). The zips
 are attached to the run as an artifact.

@@ -99,6 +99,7 @@ jobs:
     if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -106,12 +107,28 @@ jobs:
         with:
           name: zips
           path: release
+      - name: Unzip
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: unzip -q "release/MinTube-firefox-$VERSION.zip" -d firefox
+
+      # Makes re-runs safe: AMO rejects a version it already has, so skip if it's there.
+      - name: Check whether AMO already has this version
+        id: amo
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          guid=$(node -p "require('./firefox/manifest.json').browser_specific_settings.gecko.id")
+          node .github/scripts/amo-version-exists.js "$guid" "$VERSION"
+
       - name: Submit to Firefox Add-ons
+        if: steps.amo.outputs.exists == 'false'
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
-          unzip -q "release/MinTube-firefox-${{ needs.build.outputs.version }}.zip" -d firefox
           npx --yes web-ext@10.10.0 sign --source-dir firefox --artifacts-dir web-ext-artifacts \
             --channel listed --approval-timeout 0
 
