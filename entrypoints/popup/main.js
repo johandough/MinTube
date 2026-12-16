@@ -1,3 +1,6 @@
+import { browser } from "wxt/browser";
+import { defaultSettings } from "@/utils/constants";
+
 document.addEventListener("DOMContentLoaded", function () {
     // Get toggles
     const powerToggle = document.getElementById("powerToggle");

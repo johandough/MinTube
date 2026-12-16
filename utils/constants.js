@@ -1,5 +1,5 @@
 // Define default settings once
-const defaultSettings = {
+export const defaultSettings = {
     enableExtension: true,
 
     hideThumbnails: false,
@@ -10,10 +10,10 @@ const defaultSettings = {
 };
 
 // General constants
-const extensionName = "MinTube";
+export const extensionName = "MinTube";
 
 // Selector constants
-const thumbnailSelectors = [
+export const thumbnailSelectors = [
     "ytd-thumbnail",
     ".yt-lockup-view-model-wiz__content-image",
     "#thumbnail",
@@ -21,21 +21,21 @@ const thumbnailSelectors = [
     ".yt-lockup-view-model__content-image",
     "yt-touch-feedback-shape"
 ];
-const nonVidShelfSelectors = [
+export const nonVidShelfSelectors = [
     "ytd-rich-section-renderer",
     "ytd-reel-shelf-renderer",
     'a.yt-simple-endpoint[title="Shorts"]',
 ];
-const relatedVidsSelectors = [
+export const relatedVidsSelectors = [
     "#related",
     ".ytp-ce-element",
     "div.videowall-endscreen",
     "div.ytp-endscreen-content",
 ];
-const homePageSelectors = [
+export const homePageSelectors = [
     'ytd-browse[page-subtype="home"]',
     'a.yt-simple-endpoint[title="Home"]',
 ];
 
 // Stylesheet element constants
-const stylesheetID = "mintube-extension-styles";
+export const stylesheetID = "mintube-extension-styles";

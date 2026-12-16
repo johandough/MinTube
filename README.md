@@ -2,6 +2,17 @@
 
 Web extension to make youtube less addictive, possible productive
 
+## Building
+
+Requires Node.js 22 and npm. Built with [WXT](https://wxt.dev).
+
+```sh
+npm ci
+npm run dev             # Chrome with live reload (npm run dev:firefox for Firefox)
+npm run build:all       # unpacked builds in dist/chrome and dist/firefox
+npm run package:all     # dist/chrome.zip, dist/firefox.zip and dist/sources.zip
+```
+
 ## Selectors
 
 ### Thumbnails

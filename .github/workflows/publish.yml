@@ -65,6 +65,7 @@ jobs:
           mkdir -p release
           mv dist/chrome.zip "release/MinTube-chrome-$VERSION.zip"
           mv dist/firefox.zip "release/MinTube-firefox-$VERSION.zip"
+          mv dist/sources.zip "release/MinTube-sources-$VERSION.zip"
           ls -l release
 
       - uses: actions/upload-artifact@v4
@@ -123,14 +124,18 @@ jobs:
           guid=$(node -p "require('./firefox/manifest.json').browser_specific_settings.gecko.id")
           node .github/scripts/amo-version-exists.js "$guid" "$VERSION"
 
+      # The code is bundled, so AMO needs the source code too:
+      # https://extensionworkshop.com/documentation/publish/source-code-submission/
       - name: Submit to Firefox Add-ons
         if: steps.amo.outputs.exists == 'false'
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
           npx --yes web-ext@10.10.0 sign --source-dir firefox --artifacts-dir web-ext-artifacts \
-            --channel listed --approval-timeout 0
+            --channel listed --approval-timeout 0 \
+            --upload-source-code "release/MinTube-sources-$VERSION.zip"
 
   release:
     needs: [build, chrome, firefox]
