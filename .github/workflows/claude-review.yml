@@ -1,6 +1,6 @@
 name: Claude Code Review
 
-# One automatic review-and-fix round per PR, then hand-off to a human.
+# One automatic review round per PR (plus one fix round with `ai-review-fix`), then hand-off to a human.
 #   1. review: one review pass at high effort. Comments only, read-only checkout.
 #   2. fix (ai-review-fix only): the writer fixes the findings it agrees with in one push,
 #      replies on each review comment, then the PR gets the `ready-for-human-review`
