@@ -1,0 +1,35 @@
+name: Version Check
+
+# Every merge to main publishes to the stores, so each PR must bump package.json's version.
+# Make "Version bumped" a required status check in main's branch protection to block merges.
+# PRs that only change files under .github/ pass without a bump. This is done inside the job,
+# not with paths-ignore, because a required check that never runs would block the merge.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  version-bumped:
+    name: Version bumped
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Compare package.json version with main
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE_SHA" HEAD)
+          if [ -n "$changed" ] && ! echo "$changed" | grep -qv '^\.github/'; then
+            echo "Only .github/ files changed; no version bump needed."
+            exit 0
+          fi
+          base_version=$(git show "$BASE_SHA:package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")
+          head_version=$(node -p "require('./package.json').version")
+          node .github/scripts/check-version-bump.js "$base_version" "$head_version"
