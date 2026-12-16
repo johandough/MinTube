@@ -34,16 +34,16 @@ export const extensionName = "MinTube";
 // Selector constants
 export const thumbnailSelectors = [
     "ytd-thumbnail",
-    ".yt-lockup-view-model-wiz__content-image",
     "#thumbnail",
     "yt-thumbnail-view-model",
-    ".yt-lockup-view-model__content-image",
     "yt-touch-feedback-shape"
 ];
 export const shortsSelectors = [
     "ytd-reel-shelf-renderer",
     "ytd-rich-section-renderer:has(ytd-reel-shelf-renderer)",
     "ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model)",
+    // Shorts tab on channel pages (inspected live 2026-12-16)
+    'yt-tab-shape[tab-title="Shorts"]',
     'a.yt-simple-endpoint[title="Shorts"]',
 ];
 export const playablesSelectors = [
@@ -56,6 +56,8 @@ export const relatedVidsSelectors = [
     ".ytp-ce-element",
     "div.videowall-endscreen",
     "div.ytp-endscreen-content",
+    // Autoplay "Up next" countdown at the end of a video (inspected live 2026-12-16)
+    ".ytp-autonav-endscreen-countdown-overlay",
 ];
 export const homePageSelectors = [
     'ytd-browse[page-subtype="home"]',
