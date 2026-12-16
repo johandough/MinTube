@@ -1,3 +1,5 @@
+import { browser } from "wxt/browser";
+
 export type Settings = {
     enableExtension: boolean;
 
@@ -61,3 +63,14 @@ export const homePageSelectors = [
 
 // Stylesheet element constants
 export const stylesheetID = "mintube-extension-styles";
+
+/**
+ * 2.2.0 split hideNonVidShelves into hideShorts and hidePlayables. Carry a saved value over to
+ * both new keys once, then remove the old key, so users keep their choice.
+ */
+export async function migrateSettings(): Promise<void> {
+    const { hideNonVidShelves } = await browser.storage.sync.get("hideNonVidShelves");
+    if (typeof hideNonVidShelves !== "boolean") return;
+    await browser.storage.sync.set({ hideShorts: hideNonVidShelves, hidePlayables: hideNonVidShelves });
+    await browser.storage.sync.remove("hideNonVidShelves");
+}

@@ -32,6 +32,8 @@ export default defineConfig({
         },
         permissions: ["activeTab", "storage", "tabs"],
         host_permissions: ["*://*.youtube.com/*"],
+        // The :has() selectors need Chrome 105+ (Firefox 121+, below).
+        ...(browser !== "firefox" && { minimum_chrome_version: "105" }),
         ...(browser === "firefox" && {
             browser_specific_settings: {
                 gecko: {

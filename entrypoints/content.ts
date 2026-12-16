@@ -4,6 +4,7 @@ import {
     defaultSettings,
     extensionName,
     homePageSelectors,
+    migrateSettings,
     type Message,
     playablesSelectors,
     relatedVidsSelectors,
@@ -123,7 +124,7 @@ function main() {
     const stylesheet = getOrCreateStylesheet();
 
     // Load and use settings
-    loadSettings();
+    migrateSettings().finally(loadSettings);
     updateStyles();
 
     // Listen for storage changes (so tabs update when settings change from other tabs/popups)

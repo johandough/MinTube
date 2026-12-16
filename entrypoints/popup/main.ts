@@ -1,5 +1,5 @@
 import { browser } from "wxt/browser";
-import { defaultSettings, type Settings } from "@/utils/constants";
+import { defaultSettings, migrateSettings, type Settings } from "@/utils/constants";
 
 document.addEventListener("DOMContentLoaded", function () {
     // Get toggles
@@ -13,8 +13,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const resetDefaultsBtn = document.getElementById("resetDefaultsBtn") as HTMLButtonElement;
 
     // Load settings from browser storage
-    browser.storage.sync
-        .get(defaultSettings)
+    migrateSettings()
+        .catch(() => {})
+        .then(() => browser.storage.sync.get(defaultSettings))
         .then((stored) => {
             const items = stored as Settings;
             // Update displayed toggles to reflect loaded settings
