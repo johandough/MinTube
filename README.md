@@ -30,6 +30,7 @@ npm run package:all     # dist/chrome.zip, dist/firefox.zip and dist/sources.zip
 | `ytd-reel-shelf-renderer`                                   | Reels/Shorts shelf typically on subscription page |
 | `ytd-rich-section-renderer:has(ytd-reel-shelf-renderer)`    | Home page sections containing a Shorts shelf      |
 | `ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model)` | Home page sections containing Shorts items      |
+| `yt-tab-shape[tab-title="Shorts"]`                          | Shorts tab on channel pages                       |
 | `a.yt-simple-endpoint[title="Shorts"]`                      | Shorts link in the sidebar navigation             |
 
 ### Playables
@@ -48,6 +49,7 @@ npm run package:all     # dist/chrome.zip, dist/firefox.zip and dist/sources.zip
 | `.ytp-ce-element`           | End video suggestion (typically set by content creators) |
 | `div.videowall-endscreen`   | Parent container for YouTube's post-video suggestions    |
 | `div.ytp-endscreen-content` | Child container for YouTube's post-video suggestions     |
+| `.ytp-autonav-endscreen-countdown-overlay` | Autoplay "Up next" countdown when a video ends |
 
 ### HomePage
 
