@@ -20,8 +20,17 @@ are safe: each store job checks the store first (`.github/scripts/chrome-version
 `amo-version-exists.js`) and skips a version that store already has.
 
 To test without publishing: Actions → Publish → Run workflow (leave **dry_run** checked). The zips
-are attached to the run as an artifact. The dry run builds only; to check the store logins, run
-`npx wxt submit --dry-run` locally with the same values set as the environment variables below.
+are attached to the run as an artifact. The dry run builds only. To check the store logins
+locally, set the `wxt submit` environment variables listed under [One-time setup](#one-time-setup), then:
+
+```sh
+npm run package:all   # writes dist/chrome.zip, dist/firefox.zip and dist/sources.zip
+npx wxt submit --dry-run \
+  --chrome-zip dist/chrome.zip \
+  --firefox-zip dist/firefox.zip --firefox-sources-zip dist/sources.zip
+```
+
+`--dry-run` signs in to both stores without uploading anything.
 
 ## One-time setup
 
@@ -37,7 +46,10 @@ Add these as repository secrets (Settings → Secrets and variables → Actions)
 
 The workflow passes these to `wxt submit` under its own names: the JSON key is split into
 `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` and `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` (with
-`CHROME_API_VERSION=v2`), and the AMO values become `FIREFOX_JWT_ISSUER` and `FIREFOX_JWT_SECRET`.
+`CHROME_API_VERSION=v2`), `CHROME_PUBLISHER_ID` and `CHROME_EXTENSION_ID` keep their names, and
+the AMO values become `FIREFOX_JWT_ISSUER` and `FIREFOX_JWT_SECRET`. `FIREFOX_EXTENSION_ID` is
+the AMO slug `mintube`, not the Gecko ID: `wxt submit` strips the ID's curly braces and AMO then
+answers 404. Set the same variables to run `wxt submit` locally.
 
 ### Chrome Web Store (service account)
 
