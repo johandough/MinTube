@@ -68,6 +68,8 @@ function createManifest(browser) {
   if (browser === 'firefox') {
     manifest.browser_specific_settings = {
       gecko: {
+        // No personal data collected; required by AMO and must stay in every later version.
+        data_collection_permissions: { required: ["none"] },
         id: "{4a8e4a26-171e-438f-90ef-d3f3f4b652b4}",
         strict_min_version: "109.0"
       }
