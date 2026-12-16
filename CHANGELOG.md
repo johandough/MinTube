@@ -1,4 +1,4 @@
-[V2.2] - Unreleased
+[V2.2] - 2026-12-16
 
 This release gives **Shorts and Playables their own toggles**, hides **more distractions** (Shorts in search results and the autoplay "Up next" card), and moves the build to **WXT and TypeScript** with automated store publishing.
 
