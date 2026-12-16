@@ -1,12 +1,16 @@
 # Releasing
 
-Merging to `main` publishes automatically (`.github/workflows/publish.yml`):
+Day-to-day PRs target the long-lived `next` branch, including the ones the PR factory opens.
+`next` collects changes until you're ready to ship. Merging to `main` publishes automatically
+(`.github/workflows/publish.yml`):
 
-1. Bump `version` in `package.json` in your PR. The **Version bumped** check enforces this
-   (PRs that only touch `.github/` are exempt).
-2. Merge. The workflow builds both zips, submits them to the Chrome Web Store and Firefox Add-ons,
+1. On `next`, bump `version` in `package.json` (if it isn't bumped already).
+2. Open a PR from `next` into `main`. The **Version bumped** check requires the bump (PRs that
+   only touch `.github/` are exempt).
+3. Merge. The workflow builds both zips, submits them to the Chrome Web Store and Firefox Add-ons,
    then tags `vX.Y.Z` and creates a GitHub Release with the zips attached.
-3. Both stores review submissions, so the new version goes live after review, not instantly.
+4. Both stores review submissions, so the new version goes live after review, not instantly.
+5. Keep `next` going: merge `main` back into it if anything landed on `main` directly.
 
 If the tag for the current version already exists, the workflow does nothing. If one store fails,
 re-run the failed jobs from the Actions run; the release job runs once both stores succeed. Re-runs
