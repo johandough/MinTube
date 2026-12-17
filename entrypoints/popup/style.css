@@ -115,10 +115,9 @@ input:focus-visible + .slider {
     border-radius: 50%;
 }
 
-/* Footer: Reset on the left, a slot on the right for the About (info) icon */
+/* Footer */
 .action-row {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     padding-top: 12px;
     border-top: 1px solid #e0e0e0;
