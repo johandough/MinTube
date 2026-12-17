@@ -1,3 +1,9 @@
+[V2.2.1] - 2026-12-17
+
+### Changed
+
+* **Popup Polish:** Grouped toggles, consistent sizing, and a styled footer in the popup.
+
 [V2.2] - 2026-12-16
 
 This release gives **Shorts and Playables their own toggles**, hides **more distractions** (Shorts in search results and the autoplay "Up next" card), and moves the build to **WXT and TypeScript** with automated store publishing.
