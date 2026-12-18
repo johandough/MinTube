@@ -1,8 +1,33 @@
+/* Theme colors. Light values are the defaults; dark values follow the
+   browser's prefers-color-scheme setting. */
+:root {
+    color-scheme: light dark;
+    --mt-bg: #ffffff;
+    --mt-text: #000000;
+    --mt-divider: #e0e0e0;
+    --mt-track-off: #ccc;
+    --mt-knob: #ffffff;
+    --mt-accent: #cc0000;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --mt-bg: #202124;
+        --mt-text: #e8eaed;
+        --mt-divider: #3c4043;
+        --mt-track-off: #80868b;
+        /* Slightly lighter red keeps 3:1 contrast on the dark background. */
+        --mt-accent: #e53935;
+    }
+}
+
 /* General Styles */
 body {
     width: 250px;
     padding: 10px;
     font-family: Arial, sans-serif;
+    background-color: var(--mt-bg);
+    color: var(--mt-text);
 }
 
 .container {
@@ -18,7 +43,7 @@ body {
     justify-content: space-between;
     align-items: center;
     padding-bottom: 10px; /* Add some space between content and border */
-    border-bottom: 3px solid #e0e0e0; /* Light gray divider line */
+    border-bottom: 3px solid var(--mt-divider); /* Light gray divider line */
     margin-bottom: 5px; /* Space after the divider */
 }
 
@@ -54,7 +79,7 @@ h2 {
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: #ccc;
+    background-color: var(--mt-track-off);
     transition: 0.4s;
 }
 
@@ -65,12 +90,12 @@ h2 {
     width: 8px;
     left: 4px;
     bottom: 4px;
-    background-color: white;
+    background-color: var(--mt-knob);
     transition: 0.4s;
 }
 
 input:checked + .slider {
-    background-color: #cc0000;
+    background-color: var(--mt-accent);
 }
 
 input:checked + .slider:before {
