@@ -9,7 +9,7 @@
 
 * **Popup Polish:** Grouped toggles, consistent sizing, and a styled footer in the popup.
 * **On/Off Switch:** The power button in the popup is now a green switch.
-* **Reset to Defaults:** Now a simple text link that shows only when your settings differ from the defaults. After a reset you can undo it for a few seconds.
+* **Reset to Defaults:** Now a simple text link that shows only when your settings differ from the defaults.
 
 ## [V2.2] - 2026-12-16
 

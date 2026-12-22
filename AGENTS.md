@@ -30,7 +30,7 @@ you didn't check.
 ## Conventions
 
 - **Adding or renaming an option:** settings are listed by hand, so update `utils/constants.ts`,
-  the popup HTML and `main.ts` (`toggles`), `content.ts` (`loadSettings` and
+  the popup HTML and `main.ts` (load, save, listener, reset), `content.ts` (`loadSettings` and
   `buildListOfSelectors`) and `utils/options.ts`.
 - **README options table:** must match `utils/options.ts` or the build fails and prints the right table.
 - **Setting keys are stored in users' browsers.** Renaming or splitting one needs a migration; see
