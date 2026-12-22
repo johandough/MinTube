@@ -10,11 +10,6 @@
     --mt-knob: #ffffff;
     --mt-accent: #cc0000;
     --mt-accent-main: #1e8e3e;
-    --mt-button-bg: #f5f5f5;
-    --mt-button-border: #d0d0d0;
-    --mt-button-text: #333;
-    --mt-button-hover: #e8e8e8;
-    --mt-button-active: #dcdcdc;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,11 +22,6 @@
         /* Slightly lighter red keeps 3:1 contrast on the dark background. */
         --mt-accent: #e53935;
         --mt-accent-main: #34a853;
-        --mt-button-bg: #303134;
-        --mt-button-border: #5f6368;
-        --mt-button-text: #e8eaed;
-        --mt-button-hover: #3c4043;
-        --mt-button-active: #474a4d;
     }
 }
 
@@ -162,29 +152,24 @@ input:focus-visible + .slider {
 /* Footer: Reset on the left, About (info) icon on the right */
 .action-row {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     padding-top: 12px;
     border-top: 1px solid var(--mt-divider);
 }
 
 #resetDefaultsBtn {
-    padding: 5px 12px;
-    border: 1px solid var(--mt-button-border);
-    border-radius: 14px;
-    background: var(--mt-button-bg);
-    color: var(--mt-button-text);
+    padding: 2px 0;
+    border: none;
+    background: transparent;
+    color: var(--mt-text-muted);
     font: inherit;
     font-size: 12px;
     cursor: pointer;
 }
 
 #resetDefaultsBtn:hover {
-    background: var(--mt-button-hover);
-}
-
-#resetDefaultsBtn:active {
-    background: var(--mt-button-active);
+    color: var(--mt-text);
+    text-decoration: underline;
 }
 
 #resetDefaultsBtn:focus-visible {
@@ -194,6 +179,7 @@ input:focus-visible + .slider {
 
 .info-button {
     display: flex;
+    margin-left: auto; /* stays right while Reset is hidden */
     padding: 2px;
     border: none;
     border-radius: 50%;

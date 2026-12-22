@@ -28,11 +28,11 @@ document.addEventListener("DOMContentLoaded", function () {
             hidePlayablesToggle.checked = items.hidePlayables;
             hideRelatedVidsToggle.checked = items.hideRelatedVids;
             hideHomePageToggle.checked = items.hideHomePage;
+            updateResetButton();
         });
 
-    // Save/sync settings and send message to content script on all YouTube tabs
-    function saveSettings() {
-        const newSettings = {
+    function readToggles(): Settings {
+        return {
             enableExtension: powerToggle.checked,
 
             hideThumbnails: hideThumbnailsToggle.checked,
@@ -42,6 +42,19 @@ document.addEventListener("DOMContentLoaded", function () {
             hideRelatedVids: hideRelatedVidsToggle.checked,
             hideHomePage: hideHomePageToggle.checked,
         };
+    }
+
+    // Show Reset only when a setting differs from the defaults
+    function updateResetButton() {
+        const settings = readToggles();
+        const keys = Object.keys(defaultSettings) as (keyof Settings)[];
+        resetDefaultsBtn.hidden = keys.every((key) => settings[key] === defaultSettings[key]);
+    }
+
+    // Save/sync settings and send message to content script on all YouTube tabs
+    function saveSettings() {
+        const newSettings = readToggles();
+        updateResetButton();
 
         browser.storage.sync
             .set(newSettings)
@@ -111,6 +124,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 hidePlayablesToggle.checked = items.hidePlayables;
                 hideRelatedVidsToggle.checked = items.hideRelatedVids;
                 hideHomePageToggle.checked = items.hideHomePage;
+                updateResetButton();
             });
     });
 });
