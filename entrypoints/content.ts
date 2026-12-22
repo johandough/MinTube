@@ -154,15 +154,6 @@ function main() {
             settings = message.settings;
             updateStyles();
             return Promise.resolve({ status: "Settings Applied" });
-        } else if (message.command === "resetSettings") {
-            // Persist defaults and apply immediately
-            return browser.storage.sync
-                .set({ ...defaultSettings })
-                .then(() => {
-                    settings = { ...defaultSettings };
-                    updateStyles();
-                    return { status: "Settings Reset" };
-                });
         }
     });
 }

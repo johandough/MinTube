@@ -1,47 +1,64 @@
 import { browser } from "wxt/browser";
 import { defaultSettings, migrateSettings, type Settings } from "@/utils/constants";
 
+// How long Undo is offered after a reset
+const undoDurationMs = 6000;
+
 document.addEventListener("DOMContentLoaded", function () {
-    // Get toggles
-    const powerToggle = document.getElementById("powerToggle") as HTMLInputElement;
-    const hideThumbnailsToggle = document.getElementById("hideThumbnails") as HTMLInputElement;
-    const grayscaleImagesToggle = document.getElementById("grayscaleImages") as HTMLInputElement;
-    const hideShortsToggle = document.getElementById("hideShorts") as HTMLInputElement;
-    const hidePlayablesToggle = document.getElementById("hidePlayables") as HTMLInputElement;
-    const hideRelatedVidsToggle = document.getElementById("hideRelatedVids") as HTMLInputElement;
-    const hideHomePageToggle = document.getElementById("hideHomePage") as HTMLInputElement;
+    const getToggle = (id: string) => document.getElementById(id) as HTMLInputElement;
+
+    // The toggle for each setting
+    const toggles: Record<keyof Settings, HTMLInputElement> = {
+        enableExtension: getToggle("powerToggle"),
+
+        hideThumbnails: getToggle("hideThumbnails"),
+        grayscaleImages: getToggle("grayscaleImages"),
+        hideShorts: getToggle("hideShorts"),
+        hidePlayables: getToggle("hidePlayables"),
+        hideRelatedVids: getToggle("hideRelatedVids"),
+        hideHomePage: getToggle("hideHomePage"),
+    };
+    const settingKeys = Object.keys(toggles) as (keyof Settings)[];
     const resetDefaultsBtn = document.getElementById("resetDefaultsBtn") as HTMLButtonElement;
     const aboutBtn = document.getElementById("aboutBtn") as HTMLButtonElement;
+
+    // Settings from before a reset, while Undo is offered
+    let undoSettings: Settings | null = null;
+    let undoTimer: number | undefined;
+
+    function readToggles(): Settings {
+        const settings = { ...defaultSettings };
+        for (const key of settingKeys) settings[key] = toggles[key].checked;
+        return settings;
+    }
+
+    function showSettings(settings: Settings) {
+        for (const key of settingKeys) toggles[key].checked = settings[key];
+        updateResetButton();
+    }
+
+    // Offer Undo right after a reset, otherwise Reset if any setting differs from the defaults
+    function updateResetButton() {
+        const isDefault = settingKeys.every((key) => toggles[key].checked === defaultSettings[key]);
+        resetDefaultsBtn.textContent = undoSettings ? "Undo" : "Reset to defaults";
+        resetDefaultsBtn.hidden = !undoSettings && isDefault;
+    }
+
+    function clearUndo() {
+        clearTimeout(undoTimer);
+        undoSettings = null;
+        updateResetButton();
+    }
 
     // Load settings from browser storage
     migrateSettings()
         .catch(() => {})
         .then(() => browser.storage.sync.get(defaultSettings))
-        .then((stored) => {
-            const items = stored as Settings;
-            // Update displayed toggles to reflect loaded settings
-            powerToggle.checked = items.enableExtension;
-
-            hideThumbnailsToggle.checked = items.hideThumbnails;
-            grayscaleImagesToggle.checked = items.grayscaleImages;
-            hideShortsToggle.checked = items.hideShorts;
-            hidePlayablesToggle.checked = items.hidePlayables;
-            hideRelatedVidsToggle.checked = items.hideRelatedVids;
-            hideHomePageToggle.checked = items.hideHomePage;
-        });
+        .then((stored) => showSettings(stored as Settings));
 
     // Save/sync settings and send message to content script on all YouTube tabs
     function saveSettings() {
-        const newSettings = {
-            enableExtension: powerToggle.checked,
-
-            hideThumbnails: hideThumbnailsToggle.checked,
-            grayscaleImages: grayscaleImagesToggle.checked,
-            hideShorts: hideShortsToggle.checked,
-            hidePlayables: hidePlayablesToggle.checked,
-            hideRelatedVids: hideRelatedVidsToggle.checked,
-            hideHomePage: hideHomePageToggle.checked,
-        };
+        const newSettings = readToggles();
 
         browser.storage.sync
             .set(newSettings)
@@ -66,51 +83,30 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Add le event listeners to le toggles
-    powerToggle.addEventListener("change", saveSettings);
-
-    hideThumbnailsToggle.addEventListener("change", saveSettings);
-    grayscaleImagesToggle.addEventListener("change", saveSettings);
-    hideShortsToggle.addEventListener("change", saveSettings);
-    hidePlayablesToggle.addEventListener("change", saveSettings);
-    hideRelatedVidsToggle.addEventListener("change", saveSettings);
-    hideHomePageToggle.addEventListener("change", saveSettings);
+    for (const key of settingKeys) {
+        toggles[key].addEventListener("change", () => {
+            // Undoing now would also discard this change, so stop offering it
+            clearUndo();
+            saveSettings();
+        });
+    }
 
     // Open the About page (the extension's options page)
     aboutBtn.addEventListener("click", function () {
         browser.runtime.openOptionsPage().then(() => window.close());
     });
 
-    // Reset to default settings
+    // Reset to default settings, or undo the reset
     resetDefaultsBtn.addEventListener("click", function () {
-        // Reset storage first
-        browser.storage.sync
-            .set({ ...defaultSettings })
-            .then(() => {
-                // Send reset message to all YouTube tabs
-                return browser.tabs.query({ url: "*://*.youtube.com/*" });
-            })
-            .then((tabs) => {
-                // Send message to all YouTube tabs
-                tabs.forEach((tab) => {
-                    browser.tabs.sendMessage(tab.id!, {
-                        command: "resetSettings",
-                    }).catch(() => {
-                        // Ignore errors (e.g., tab not ready, content script not loaded)
-                    });
-                });
-                // Reload settings from storage to reflect defaults in the UI
-                return browser.storage.sync.get(defaultSettings);
-            })
-            .then((stored) => {
-                const items = stored as Settings;
-                powerToggle.checked = items.enableExtension;
-
-                hideThumbnailsToggle.checked = items.hideThumbnails;
-                grayscaleImagesToggle.checked = items.grayscaleImages;
-                hideShortsToggle.checked = items.hideShorts;
-                hidePlayablesToggle.checked = items.hidePlayables;
-                hideRelatedVidsToggle.checked = items.hideRelatedVids;
-                hideHomePageToggle.checked = items.hideHomePage;
-            });
+        if (undoSettings) {
+            const previousSettings = undoSettings;
+            clearUndo();
+            showSettings(previousSettings);
+        } else {
+            undoSettings = readToggles();
+            undoTimer = window.setTimeout(clearUndo, undoDurationMs);
+            showSettings(defaultSettings);
+        }
+        saveSettings();
     });
 });

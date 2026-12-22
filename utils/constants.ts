@@ -11,10 +11,8 @@ export type Settings = {
     hideHomePage: boolean;
 };
 
-// Messages the popup sends to the content script
-export type Message =
-    | { command: "updateSettings"; settings: Settings }
-    | { command: "resetSettings" };
+// Message the popup sends to the content script
+export type Message = { command: "updateSettings"; settings: Settings };
 
 // Define default settings once
 export const defaultSettings: Settings = {
