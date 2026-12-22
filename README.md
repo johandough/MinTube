@@ -4,15 +4,17 @@ Web extension to make youtube less addictive, possible productive
 
 ## What each option hides
 
+<!-- options:start -->
 | Option | What it does |
 | --- | --- |
-| Power button | Turns all of MinTube on or off. |
+| On/off switch | Turns all of MinTube on or off. |
 | Hide Thumbnails | Hides video thumbnails on home, search, channel and watch pages, so you pick videos by title. |
 | Black & White Images | Shows every image on YouTube in grayscale. |
 | Hide Shorts | Hides Shorts shelves (home, subscriptions, search results, channel pages, next to videos) and the Shorts link in the sidebar. On by default. |
 | Hide Playables | Hides Playables (mini-game) shelves on the home page and the Playables link in the sidebar. On by default. |
 | Hide Suggested Videos | Hides the recommended videos next to or below the video you're watching, the creator's end-screen cards, the grid of suggestions when a video ends, and the autoplay "Up next" countdown. |
 | Hide HomePage | Hides the home page feed and the Home link in the sidebar. |
+<!-- options:end -->
 
 MinTube only hides things on the page. Links and URLs still work, and a channel's own Shorts tab stays visible.
 

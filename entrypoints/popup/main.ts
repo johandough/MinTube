@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const hideRelatedVidsToggle = document.getElementById("hideRelatedVids") as HTMLInputElement;
     const hideHomePageToggle = document.getElementById("hideHomePage") as HTMLInputElement;
     const resetDefaultsBtn = document.getElementById("resetDefaultsBtn") as HTMLButtonElement;
+    const aboutBtn = document.getElementById("aboutBtn") as HTMLButtonElement;
 
     // Load settings from browser storage
     migrateSettings()
@@ -27,11 +28,11 @@ document.addEventListener("DOMContentLoaded", function () {
             hidePlayablesToggle.checked = items.hidePlayables;
             hideRelatedVidsToggle.checked = items.hideRelatedVids;
             hideHomePageToggle.checked = items.hideHomePage;
+            updateResetButton();
         });
 
-    // Save/sync settings and send message to content script on all YouTube tabs
-    function saveSettings() {
-        const newSettings = {
+    function readToggles(): Settings {
+        return {
             enableExtension: powerToggle.checked,
 
             hideThumbnails: hideThumbnailsToggle.checked,
@@ -41,6 +42,19 @@ document.addEventListener("DOMContentLoaded", function () {
             hideRelatedVids: hideRelatedVidsToggle.checked,
             hideHomePage: hideHomePageToggle.checked,
         };
+    }
+
+    // Show Reset only when a setting differs from the defaults
+    function updateResetButton() {
+        const settings = readToggles();
+        const keys = Object.keys(defaultSettings) as (keyof Settings)[];
+        resetDefaultsBtn.hidden = keys.every((key) => settings[key] === defaultSettings[key]);
+    }
+
+    // Save/sync settings and send message to content script on all YouTube tabs
+    function saveSettings() {
+        const newSettings = readToggles();
+        updateResetButton();
 
         browser.storage.sync
             .set(newSettings)
@@ -74,6 +88,11 @@ document.addEventListener("DOMContentLoaded", function () {
     hideRelatedVidsToggle.addEventListener("change", saveSettings);
     hideHomePageToggle.addEventListener("change", saveSettings);
 
+    // Open the About page (the extension's options page)
+    aboutBtn.addEventListener("click", function () {
+        browser.runtime.openOptionsPage().then(() => window.close());
+    });
+
     // Reset to default settings
     resetDefaultsBtn.addEventListener("click", function () {
         // Reset storage first
@@ -105,6 +124,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 hidePlayablesToggle.checked = items.hidePlayables;
                 hideRelatedVidsToggle.checked = items.hideRelatedVids;
                 hideHomePageToggle.checked = items.hideHomePage;
+                updateResetButton();
             });
     });
 });
