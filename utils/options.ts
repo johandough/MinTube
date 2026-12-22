@@ -1,7 +1,7 @@
 // What each popup option hides. The single source for the About page and the README table:
 // the build fails if the README table between the options markers doesn't match readmeOptionsTable().
 export const optionDescriptions = [
-    { label: "Power button", description: "Turns all of MinTube on or off." },
+    { label: "On/off switch", description: "Turns all of MinTube on or off." },
     {
         label: "Hide Thumbnails",
         description: "Hides video thumbnails on home, search, channel and watch pages, so you pick videos by title.",

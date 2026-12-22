@@ -8,6 +8,7 @@
 ### Changed
 
 * **Popup Polish:** Grouped toggles, consistent sizing, and a styled footer in the popup.
+* **On/Off Switch:** The power button in the popup is now a green switch.
 
 ## [V2.2] - 2026-12-16
 

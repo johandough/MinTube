@@ -9,6 +9,7 @@
     --mt-track-off: #ccc;
     --mt-knob: #ffffff;
     --mt-accent: #cc0000;
+    --mt-accent-main: #1e8e3e;
     --mt-button-bg: #f5f5f5;
     --mt-button-border: #d0d0d0;
     --mt-button-text: #333;
@@ -25,6 +26,7 @@
         --mt-track-off: #80868b;
         /* Slightly lighter red keeps 3:1 contrast on the dark background. */
         --mt-accent: #e53935;
+        --mt-accent-main: #34a853;
         --mt-button-bg: #303134;
         --mt-button-border: #5f6368;
         --mt-button-text: #e8eaed;
@@ -144,73 +146,17 @@ input:focus-visible + .slider {
     outline-offset: 2px;
 }
 
+/* Main on/off switch: green instead of red */
+.main-switch {
+    --mt-accent: var(--mt-accent-main);
+}
+
 .slider.round {
     border-radius: 10px;
 }
 
 .slider.round:before {
     border-radius: 50%;
-}
-
-/* Power Button Styling */
-.power-button-container {
-    position: relative;
-    display: inline-block;
-    cursor: pointer;
-    width: 24px;
-    height: 24px;
-}
-
-.power-button-container input {
-    position: absolute;
-    opacity: 0;
-    width: 0;
-    height: 0;
-    margin: 0;
-    padding: 0;
-    z-index: -1; /* This ensures it's below other elements */
-}
-
-.power-button {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
-    background: transparent;
-}
-
-.power-button-icon {
-    width: 100%;
-    height: 100%;
-}
-
-/* Green icon when enabled */
-.power-button-container input:checked + .power-button .power-button-icon {
-    filter: invert(48%) sepia(79%) saturate(2476%) hue-rotate(100deg)
-        brightness(118%) contrast(119%);
-    /* This filter creates a green color */
-}
-
-/* Red icon when disabled */
-.power-button-container input:not(:checked) + .power-button .power-button-icon {
-    filter: invert(12%) sepia(100%) saturate(6449%) hue-rotate(0deg)
-        brightness(99%) contrast(115%);
-    /* This filter creates a red color */
-}
-
-/* Optional hover effect */
-.power-button-container:hover {
-    opacity: 0.9;
-}
-
-.power-button-icon {
-    height: 24px;
-    width: 24px;
 }
 
 /* Footer: Reset on the left, About (info) icon on the right */
