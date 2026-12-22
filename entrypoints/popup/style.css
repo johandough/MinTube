@@ -9,6 +9,7 @@
     --mt-track-off: #ccc;
     --mt-knob: #ffffff;
     --mt-accent: #cc0000;
+    --mt-accent-main: #1e8e3e;
     --mt-button-bg: #f5f5f5;
     --mt-button-border: #d0d0d0;
     --mt-button-text: #333;
@@ -25,6 +26,7 @@
         --mt-track-off: #80868b;
         /* Slightly lighter red keeps 3:1 contrast on the dark background. */
         --mt-accent: #e53935;
+        --mt-accent-main: #34a853;
         --mt-button-bg: #303134;
         --mt-button-border: #5f6368;
         --mt-button-text: #e8eaed;
@@ -142,6 +144,11 @@ input:checked + .slider:before {
 input:focus-visible + .slider {
     outline: 2px solid var(--mt-accent);
     outline-offset: 2px;
+}
+
+/* Main on/off switch: green instead of red */
+.main-switch {
+    --mt-accent: var(--mt-accent-main);
 }
 
 .slider.round {
