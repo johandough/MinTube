@@ -7,7 +7,7 @@ Web extension to make youtube less addictive, possible productive
 <!-- options:start -->
 | Option | What it does |
 | --- | --- |
-| Power button | Turns all of MinTube on or off. |
+| On/off switch | Turns all of MinTube on or off. |
 | Hide Thumbnails | Hides video thumbnails on home, search, channel and watch pages, so you pick videos by title. |
 | Black & White Images | Shows every image on YouTube in grayscale. |
 | Hide Shorts | Hides Shorts shelves (home, subscriptions, search results, channel pages, next to videos) and the Shorts link in the sidebar. On by default. |
