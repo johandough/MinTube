@@ -51,9 +51,11 @@ jobs:
             in the working directory. Do not edit files, commit, or push.
 
             Focus on what a human reviewer must catch before merging:
-            correctness bugs, regressions, security problems, and violations of any
-            CLAUDE.md in the repo. Read surrounding code when it is needed to confirm
-            an issue. Report only issues you are confident about; skip style nits.
+            correctness bugs, regressions, security problems, and violations of the
+            repo's guidelines. Those live in AGENTS.md or CLAUDE.md, at the root or in
+            the directories the PR touches; if both exist, read and apply both. Read
+            surrounding code when it is needed to confirm an issue. Report only issues
+            you are confident about; skip style nits.
 
             Also check that the PR stays easy for a human to review:
             - Unrelated changes: flag changes that have nothing to do with the PR's
