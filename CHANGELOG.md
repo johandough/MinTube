@@ -3,6 +3,7 @@
 ### Added
 
 * **About Page:** An info icon in the popup now opens an About page with the option descriptions and this changelog.
+* **Dark Theme:** The popup now follows your browser's dark theme.
 
 ### Changed
 
