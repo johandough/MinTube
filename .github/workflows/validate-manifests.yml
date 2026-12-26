@@ -16,7 +16,7 @@ permissions:
 
 env:
   # SchemaStore commit the Chrome schema is pinned to. Release PRs fail when it's out of date.
-  SCHEMASTORE_SHA: 85c163f78181ed3b6c18c33d2840025073260b1f
+  SCHEMASTORE_SHA: 8fcc218aed2d6dce873937c7b43de300403fdaa2
 
 jobs:
   validate:
@@ -47,14 +47,6 @@ jobs:
         run: |
           curl -fsSL -o "$RUNNER_TEMP/chrome-manifest.schema.json" \
             "https://raw.githubusercontent.com/SchemaStore/schemastore/$SCHEMASTORE_SHA/src/schemas/json/chrome-manifest.json"
-          # The schema only allows an object for MV3 action.default_icon, but Chrome also accepts a
-          # single path string: https://developer.chrome.com/docs/extensions/reference/api/action
-          node -e '
-            const fs = require("fs"), p = process.argv[1], s = JSON.parse(fs.readFileSync(p));
-            const icon = s.definitions.action_v3.properties.default_icon;
-            s.definitions.action_v3.properties.default_icon = { anyOf: [{ type: "string" }, icon] };
-            fs.writeFileSync(p, JSON.stringify(s));
-          ' "$RUNNER_TEMP/chrome-manifest.schema.json"
           # --strict=false: the schema uses custom formats (match-pattern etc.) that ajv skips.
           status=0
           out=$(npx --yes ajv-cli@5.0.0 validate --spec=draft7 --strict=false \
