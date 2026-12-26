@@ -46,8 +46,8 @@ npm run package:all     # dist/chrome.zip, dist/firefox.zip and dist/sources.zip
 | `ytd-reel-shelf-renderer`                                   | Reels/Shorts shelf typically on subscription page |
 | `ytd-rich-section-renderer:has(ytd-reel-shelf-renderer)`    | Home page sections containing a Shorts shelf      |
 | `ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model)` | Home page sections containing Shorts items      |
-| `a.yt-simple-endpoint[title="Shorts"]`                      | Shorts link in the sidebar navigation             |
-| `ytd-mini-guide-entry-renderer a[aria-label="Shorts"]` | Shorts link in the collapsed sidebar |
+| `a.yt-simple-endpoint[title="Shorts"]`                      | Shorts link in the expanded sidebar               |
+| `ytd-mini-guide-entry-renderer:has(a[href^="/shorts"])`     | Shorts link in the collapsed sidebar              |
 | `grid-shelf-view-model:has(ytm-shorts-lockup-view-model)`   | Shorts shelves in search results                  |
 
 ### Playables
