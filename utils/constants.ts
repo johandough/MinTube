@@ -45,6 +45,8 @@ export const shortsSelectors = [
     "ytd-rich-section-renderer:has(ytd-reel-shelf-renderer)",
     "ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model)",
     'a.yt-simple-endpoint[title="Shorts"]',
+    // Collapsed sidebar: this link has no title attribute
+    'ytd-mini-guide-entry-renderer:has(a[href^="/shorts"])',
     // Shorts shelf in search results (markup inspected live on youtube.com/results, 2026-12-16)
     "grid-shelf-view-model:has(ytm-shorts-lockup-view-model)",
 ];
@@ -64,6 +66,8 @@ export const relatedVidsSelectors = [
 export const homePageSelectors = [
     'ytd-browse[page-subtype="home"]',
     'a.yt-simple-endpoint[title="Home"]',
+    // Collapsed sidebar: its links have no title (inspected live 2026-12-25)
+    'ytd-mini-guide-entry-renderer a[aria-label="Home"]',
 ];
 
 // Stylesheet element constants
