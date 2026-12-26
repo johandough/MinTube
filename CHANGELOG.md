@@ -1,3 +1,9 @@
+## [V2.2.2] - 2026-12-25
+
+### Fixed
+
+* **Collapsed Sidebar:** "Hide Shorts" and "Hide HomePage" now also hide their links in YouTube's collapsed (icons-only) sidebar.
+
 ## [V2.2.1] - 2026-12-21
 
 ### Added
